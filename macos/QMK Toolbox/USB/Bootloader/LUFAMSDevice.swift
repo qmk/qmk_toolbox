@@ -24,8 +24,13 @@ class LUFAMSDevice: BootloaderDevice {
         do {
             let fileManager = FileManager.default
 
-            print(message: "Deleting \(destFile)...", type: .command)
-            try fileManager.removeItem(atPath: destFile)
+            // The LUFA MS bootloader simply waits for FLASH.BIN to appear on the
+            // volume, so no deletion is required. Only remove an existing stale
+            // copy, since the copy step below would fail otherwise.
+            if fileManager.fileExists(atPath: destFile) {
+                print(message: "Deleting \(destFile)...", type: .command)
+                try fileManager.removeItem(atPath: destFile)
+            }
 
             print(message: "Copying \(file) to \(destFile)...", type: .command)
             try fileManager.copyItem(atPath: file, toPath: destFile)
