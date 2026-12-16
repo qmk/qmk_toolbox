@@ -53,7 +53,6 @@ public static class TerminalProjection
         if (line.Segments.Count == 0)
             return;
 
-        // The line's prefix is keyed off its first segment's type.
         MessageType lineType = line.Segments[0].Type;
         string prefix = MessageTypeDescriptors.For(lineType).Prefix;
         if (prefix.Length > 0)

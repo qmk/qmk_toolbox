@@ -3,7 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader.Impl;
 
-/// <summary>Mass-storage bootloader device (copies the firmware file to a mounted volume).</summary>
 internal sealed class MassStorageDevice : BootloaderDevice
 {
     private readonly MassStorageBootloader _family;
@@ -33,11 +32,17 @@ internal sealed class MassStorageDevice : BootloaderDevice
         string destFile = Path.Combine(MountPoint, _family.DestFileName);
 
         // File.Delete/Copy block, and USB mass storage is slow enough to hang the UI thread.
-        // Output is safe from any thread; marshalling to the UI is the composition root's job.
         await Task.Run(() =>
         {
             try
             {
+                // A volume is device-supplied content: a link there would redirect the write
+                // to any file the user can reach.
+                if (new FileInfo(destFile).LinkTarget != null)
+                {
+                    Output($"{destFile} is a link, refusing to write through it.", MessageType.Error);
+                    return;
+                }
                 if (_family.DeleteBeforeCopy)
                 {
                     Output($"Deleting {destFile}...", MessageType.Command);
@@ -47,7 +52,7 @@ internal sealed class MassStorageDevice : BootloaderDevice
                 File.Copy(file, destFile, overwrite: true);
                 Output(_family.CompletionMessage, MessageType.Bootloader);
             }
-            catch (IOException e)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
                 Output($"IO ERROR: {e.Message}", MessageType.Error);
             }

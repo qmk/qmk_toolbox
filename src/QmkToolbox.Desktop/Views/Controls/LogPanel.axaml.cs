@@ -41,17 +41,15 @@ public partial class LogPanel : UserControl
         set => SetValue(ClearCommandProperty, value);
     }
 
-    /// <summary>Copies the current selection, like the built-in flyout this panel's menu replaces.</summary>
     public ICommand CopySelectionCommand { get; }
 
     public LogPanel()
     {
         InitializeComponent();
         CopySelectionCommand = new CommunityToolkit.Mvvm.Input.RelayCommand(LogText.Copy);
-        // One flyout on both the text block and the scroll viewer. On the text block it replaces
-        // SelectableTextBlock's built-in Copy-only flyout, which otherwise swallows every
-        // right-click over the full-width, hit-testable text area; on the scroll viewer it
-        // covers the empty space below short content.
+        // On the text block the flyout replaces SelectableTextBlock's built-in Copy-only flyout,
+        // which otherwise takes every right-click over the full-width, hit-testable text area.
+        // On the scroll viewer it covers the empty space below short content.
         MenuFlyout contextMenu = BuildContextMenu();
         LogText.ContextFlyout = contextMenu;
         LogScroller.ContextFlyout = contextMenu;
@@ -63,8 +61,8 @@ public partial class LogPanel : UserControl
     }
 
     // The flyout's popup has its own name scope, so {Binding #Root...} on resource-declared
-    // items never resolves. The items reference the commands directly, binding CopyCommand and
-    // ClearCommand through their property observables because XAML sets them after construction.
+    // items never resolves. CopyCommand and ClearCommand bind through their property
+    // observables because XAML sets them after construction.
     private MenuFlyout BuildContextMenu()
     {
         var copy = new MenuItem { Header = "Copy", Command = CopySelectionCommand };
@@ -95,7 +93,6 @@ public partial class LogPanel : UserControl
 
     private bool _renderPending;
 
-    // Coalesce a burst of buffer writes into a single re-render + scroll per UI tick.
     private void OnBufferChanged()
     {
         if (_renderPending)
@@ -106,7 +103,7 @@ public partial class LogPanel : UserControl
             {
                 _renderPending = false;
                 RenderBuffer();
-                // Don't yank the view to the bottom while the user is selecting text.
+                // Scrolling during a selection would move the text under the pointer.
                 if (LogText.SelectionStart == LogText.SelectionEnd)
                     LogScroller.ScrollToEnd();
             },
@@ -127,9 +124,7 @@ public partial class LogPanel : UserControl
         if (buffer == null)
             return;
 
-        // Rebuilding the inlines drops the current text selection. Save it to restore when
-        // the content only grew (the common append case), where every offset before the
-        // selection is unchanged.
+        // Rebuilding the inlines drops the text selection.
         int selStart = LogText.SelectionStart;
         int selEnd = LogText.SelectionEnd;
         bool hadSelection = selStart != selEnd;
@@ -144,7 +139,6 @@ public partial class LogPanel : UserControl
         bool isDark = IsDark;
         IBrush linkForeground = isDark ? LogBrushes.DarkLink : LogBrushes.LightLink;
 
-        // The projection owns all prefix/URL/offset logic; this loop is a pure run -> inline map.
         IReadOnlyList<TerminalRun> runs = TerminalProjection.ToRuns(buffer);
         if (inlines != null)
         {
@@ -194,7 +188,8 @@ public partial class LogPanel : UserControl
             inlines == null || (inlines.Text?.Length ?? 0) == _renderedTextLength,
             "Projection offsets diverge from the rendered text.");
 
-        // Only restore when the buffer grew; a shrink (clear/trim) invalidates the offsets.
+        // Growth leaves every offset before the selection unchanged; a shrink (clear or trim)
+        // invalidates them.
         if (hadSelection && _renderedTextLength >= prevLength)
         {
             LogText.SelectionStart = Math.Min(selStart, _renderedTextLength);
@@ -258,7 +253,9 @@ public partial class LogPanel : UserControl
         UrlRange? range = GetUrlRangeAtPoint(e.GetPosition(LogText));
         if (!range.HasValue)
             return false;
-        _ = TopLevel.GetTopLevel(this)?.Launcher?.LaunchUriAsync(new Uri(range.Value.Url));
+        // The text is device-supplied and may not parse.
+        if (Uri.TryCreate(range.Value.Url, UriKind.Absolute, out Uri? uri))
+            _ = TopLevel.GetTopLevel(this)?.Launcher?.LaunchUriAsync(uri);
         return true;
     }
 

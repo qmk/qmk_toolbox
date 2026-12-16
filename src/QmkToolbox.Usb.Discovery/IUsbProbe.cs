@@ -4,8 +4,8 @@ namespace QmkToolbox.Usb.Discovery;
 /// <summary>
 /// The per-OS USB event source a <see cref="UsbDeviceTracker"/> runs over. An implementation
 /// reports each arrival as a complete <see cref="UsbDeviceInfo"/> and each removal as a
-/// <see cref="UsbRemovalHint"/>. Tracking devices, dropping duplicate arrivals, and matching
-/// removals against them are the tracker's job, not the probe's.
+/// <see cref="UsbRemovalHint"/>. The tracker, not the probe, records devices, drops duplicate
+/// arrivals, and matches removals against them.
 /// </summary>
 public interface IUsbProbe : IDisposable
 {

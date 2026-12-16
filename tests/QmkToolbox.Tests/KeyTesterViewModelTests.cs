@@ -67,7 +67,6 @@ public class KeyTesterViewModelTests
         Assert.Equal("", _vm.LastScanCode);
     }
 
-    // Keys outside the layout table (e.g. media keys) still update the readout.
     [Fact]
     public void UnmappedKey_IsReportedWithoutError()
     {

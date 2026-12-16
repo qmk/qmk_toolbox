@@ -6,19 +6,9 @@ using static Interop.LibSystem;
 
 namespace QmkToolbox.Usb.Discovery.MacOS;
 
-/// <summary>
-/// Reads USB device properties and topology from the macOS IOKit registry: arrival payloads
-/// straight off a device's <c>io_service_t</c>, the mass-storage interface check,
-/// present-device enumeration for the startup sweep, and which device backs a mounted volume.
-/// </summary>
 [SupportedOSPlatform("macos")]
 internal static class MacUsbRegistry
 {
-    /// <summary>
-    /// Builds the arrival payload for a USB device service: identity, revision, strings, and
-    /// registry path straight off the entry; the mass-storage flag via the interface query
-    /// (with its settle window for late-registering interface nubs).
-    /// </summary>
     internal static UsbDeviceInfo BuildDeviceInfo(uint service)
     {
         ushort vid = ReadUShortProperty(service, "idVendor");
@@ -113,9 +103,9 @@ internal static class MacUsbRegistry
     }
 
     /// <summary>
-    /// Enumerates the USB devices present right now, for the tracker's startup sweep. Hubs
-    /// (bDeviceClass 09) are skipped. The device path is the IOService registry path; when it
-    /// differs from the hotplug event's path, removal matching falls back to VID/PID.
+    /// Enumerates the USB devices present right now, skipping hubs (bDeviceClass 09). The
+    /// device path is the IOService registry path; when it differs from the hotplug event's
+    /// path, removal matching falls back to VID/PID.
     /// </summary>
     public static List<UsbDeviceInfo> EnumeratePresentDevices()
     {
@@ -182,20 +172,22 @@ internal static class MacUsbRegistry
                 return null;
             uint entry = IOServiceGetMatchingService(KIOMainPortDefault, matching);
 
-            // Walk the IOService plane upward from the IOMedia object to the USB device node.
             for (int depth = 0; entry != 0 && depth < 16; depth++)
             {
                 try
                 {
                     if (IOObjectConformsTo(entry, "IOUSBHostDevice"))
                     {
-                        return (ReadUShortProperty(entry, "idVendor"),
-                                ReadUShortProperty(entry, "idProduct"),
-                                RegistryPath(entry));
+                        (ushort, ushort, string) owner = (ReadUShortProperty(entry, "idVendor"),
+                                                          ReadUShortProperty(entry, "idProduct"),
+                                                          RegistryPath(entry));
+                        _ = IOObjectRelease(entry);
+                        return owner;
                     }
-                    if (IORegistryEntryGetParentEntry(entry, KIOServicePlane, out uint parent) != 0)
-                        return null;
+                    int parentResult = IORegistryEntryGetParentEntry(entry, KIOServicePlane, out uint parent);
                     _ = IOObjectRelease(entry);
+                    if (parentResult != 0)
+                        return null;
                     entry = parent;
                 }
                 catch

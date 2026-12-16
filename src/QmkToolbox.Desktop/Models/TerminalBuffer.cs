@@ -21,16 +21,12 @@ public class TerminalBuffer
 {
     private readonly List<TerminalLine> _lines = [];
 
-    /// <summary> Raised whenever the buffer's contents change (write, clear, or trim). </summary>
     public event Action? Changed;
 
-    /// <summary> Completed lines. </summary>
     public IReadOnlyList<TerminalLine> Lines => _lines;
 
-    /// <summary> The in-progress line the cursor writes to. </summary>
     public TerminalLine CurrentLine { get; private set; } = new();
 
-    /// <summary> Cursor column within the current line. </summary>
     public int Col { get; private set; }
 
     public void Clear()
@@ -99,7 +95,6 @@ public class TerminalBuffer
             segments.Add(new TerminalSegment(ch.ToString(), type));
     }
 
-    /// <summary> Trims the oldest lines to stay within maxLines. </summary>
     public void TrimToMax(int maxLines)
     {
         int total = _lines.Count + 1; // completed + current line

@@ -27,20 +27,17 @@
     <Content Include="Resources/output.ico" />
     <AvaloniaResource Include="Assets/Fonts/*.ttf" />
   </ItemGroup>
-  <!-- Firmware-support data files: MCU list and EEPROM reset images. Platform-independent. -->
   <ItemGroup>
     <EmbeddedResource Include="../../resources/firmware-support/mcu-list.txt" Link="Resources/mcu-list.txt" />
     <EmbeddedResource Include="../../resources/firmware-support/reset.eep" Link="Resources/reset.eep" />
     <EmbeddedResource Include="../../resources/firmware-support/reset_left.eep" Link="Resources/reset_left.eep" />
     <EmbeddedResource Include="../../resources/firmware-support/reset_right.eep" Link="Resources/reset_right.eep" />
   </ItemGroup>
-  <!-- Platform-specific flash tool binaries from the committed resources tree.
-       RuntimeIdentifier is only set during `dotnet publish -r <rid>`; the condition
-       keeps the glob from evaluating without one. -->
+  <!-- RuntimeIdentifier is set only during `dotnet publish -r <rid>`; the condition keeps
+       the glob from evaluating without one. -->
   <ItemGroup Condition="'$(_ResourceRid)' != '' And '$(RuntimeIdentifier)' != '' And Exists('../../resources/flashutils/$(_ResourceRid)')">
     <EmbeddedResource Include="../../resources/flashutils/$(_ResourceRid)/**" Link="Resources/%(Filename)%(Extension)" />
   </ItemGroup>
-  <!-- Linux-only: embed qmk_id helper, per-arch version manifest, and udev rules from qmk_udev. -->
   <ItemGroup Condition="'$(_ResourceRid)' != '' And $(RuntimeIdentifier.StartsWith('linux')) And Exists('../../resources/udev/$(_ResourceRid)')">
     <EmbeddedResource Include="../../resources/udev/$(_ResourceRid)/qmk_id" Link="Resources/qmk_id" />
     <EmbeddedResource Include="../../resources/udev/$(_ResourceRid)/qmk_udev_release_*" Link="Resources/%(Filename)%(Extension)" />
@@ -48,11 +45,9 @@
   <ItemGroup Condition="'$(_ResourceRid)' != '' And $(RuntimeIdentifier.StartsWith('linux')) And Exists('../../resources/udev/50-qmk.rules')">
     <EmbeddedResource Include="../../resources/udev/50-qmk.rules" Link="Resources/50-qmk.rules" />
   </ItemGroup>
-  <!-- Windows-only: embed qmk_driver_installer.exe and drivers.txt -->
   <ItemGroup Condition="'$(_ResourceRid)' != '' And $(RuntimeIdentifier.StartsWith('win')) And Exists('../../resources/windows-drivers')">
     <EmbeddedResource Include="../../resources/windows-drivers/**" Link="Resources/%(Filename)%(Extension)" />
   </ItemGroup>
-  <!-- Embed the hidapi release manifest alongside the flash-tool manifests. -->
   <ItemGroup Condition="'$(_ResourceRid)' != '' And Exists('../../resources/hidapi/$(_ResourceRid)')">
     <EmbeddedResource Include="../../resources/hidapi/$(_ResourceRid)/hidapi_release_*" Link="Resources/%(Filename)%(Extension)" />
   </ItemGroup>

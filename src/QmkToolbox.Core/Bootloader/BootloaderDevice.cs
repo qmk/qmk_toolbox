@@ -4,10 +4,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader;
 
-/// <summary>
-/// Base class for bootloader devices. Wraps a <see cref="UsbDeviceInfo"/> and provides the
-/// plumbing shared by flashing, EEPROM operations, reset, and tool invocation.
-/// </summary>
 public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices services, bool resolvesComPort = false)
 {
     public UsbDeviceInfo Device { get; } = device;
@@ -24,7 +20,6 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
     public BootloaderType Type { get; init; }
     public string Name { get; init; } = "";
 
-    /// <summary>Background port resolution when constructed with <c>resolvesComPort</c>; null otherwise.</summary>
     // The first port the resolver yields is the device's primary interface, the one a
     // bootloader is flashed through.
     protected Task<string?>? ComPortTask { get; } = resolvesComPort
@@ -38,7 +33,7 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
             : Device.ToString()!;
 #pragma warning restore VSTHRD002
 
-    /// <summary>Resolves when the device is ready to display (e.g. serial port has appeared).</summary>
+    /// <summary>Completes once the device can be displayed, e.g. when its serial port appears.</summary>
     public virtual Task WhenReadyAsync() => ComPortTask ?? Task.CompletedTask;
 
     public abstract Task FlashAsync(string mcu, string file);
@@ -60,17 +55,14 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
 
     protected void Output(string message, MessageType type) => Services.Output(message, type);
 
-    /// <summary>
-    /// Throws <see cref="UnsupportedFileFormatException"/> if the file's extension is not in the accepted list.
-    /// </summary>
     protected static void ValidateFileExtension(string file, params string[] extensions)
     {
         if (!extensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
             throw new UnsupportedFileFormatException(extensions);
     }
 
-    // Serial ports (Caterina et al.) and mass-storage volumes appear some time after
-    // the USB arrival event; polling with short delays covers that gap.
+    // Serial ports (Caterina et al.) and mass-storage volumes appear some time after the USB
+    // arrival event.
     private static async Task<string?> PollAsync(Func<string?> resolve, int delayMs)
     {
         const int attempts = 10;
@@ -88,10 +80,6 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
     protected Task<string?> FindMountPointAsync(string markerFile) =>
         PollAsync(() => Services.UsbResolver.FindMarkerVolume(Device, markerFile), Services.PollDelayMs);
 
-    /// <summary>
-    /// Waits for port resolution and returns the port, or throws
-    /// <see cref="ComPortNotFoundException"/> when the device never produced one.
-    /// </summary>
     protected async Task<string> RequireComPortAsync()
     {
         string? comPort = ComPortTask is { } task ? await task.ConfigureAwait(false) : null;

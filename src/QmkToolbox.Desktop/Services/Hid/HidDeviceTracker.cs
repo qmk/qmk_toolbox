@@ -24,7 +24,6 @@ public sealed class HidDeviceTracker(IHidProbe probe) : IHidListener
         probe.Start();
         _cts = new CancellationTokenSource();
         CancellationToken token = _cts.Token;
-        // The poll loop runs until disposal; it must stay off the UI thread.
         _pollTask = Task.Run(async () =>
         {
             try
@@ -49,7 +48,6 @@ public sealed class HidDeviceTracker(IHidProbe probe) : IHidListener
         }, token);
     }
 
-    // One enumerate-and-diff pass; internal so tests drive polls deterministically.
     internal void Poll()
     {
         HashSet<HidDeviceKey> currentKeys = [.. probe.EnumerateKeys()];

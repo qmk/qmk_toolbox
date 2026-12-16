@@ -2,10 +2,6 @@ using System.Diagnostics;
 
 namespace QmkToolbox.Core.Services;
 
-/// <summary>
-/// <see cref="IProcessRunner"/> backed by <see cref="Process"/>. Stateless;
-/// use the single <see cref="Shared"/> instance.
-/// </summary>
 public sealed class SystemProcessRunner : IProcessRunner
 {
     public static SystemProcessRunner Shared { get; } = new();

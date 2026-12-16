@@ -110,8 +110,6 @@ public sealed class HidDeviceTrackerTests : IDisposable
         Assert.False(console.Disposed);
     }
 
-    // A device can vanish between enumeration and open; the tracker skips it and retries
-    // on the next poll if it reappears.
     [Fact]
     public void DeviceVanishingBeforeOpen_IsSkippedWithoutEvents()
     {

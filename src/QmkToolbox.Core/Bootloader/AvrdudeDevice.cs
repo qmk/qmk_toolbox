@@ -3,7 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader;
 
-/// <summary>Base class for bootloader devices flashed with avrdude.</summary>
 internal abstract class AvrdudeDevice : BootloaderDevice
 {
     private readonly string _programmer;
@@ -28,7 +27,8 @@ internal abstract class AvrdudeDevice : BootloaderDevice
 
     private async Task RunAsync(string mcu, string target, string file)
     {
-        // ArgumentList passes the whole -U value ("flash:w:/path/to/file:i") as one argument, so it needs no manual quoting.
+        // The whole -U value ("flash:w:/path/to/file:i") travels as one argument, so a path with
+        // spaces needs no quoting.
         string[] port = ComPortTask == null ? [] : ["-P", await RequireComPortAsync().ConfigureAwait(false)];
         await RunToolAsync("avrdude", ["-p", mcu, "-c", _programmer, "-U", $"{target}:w:{file}:i", .. port]);
     }

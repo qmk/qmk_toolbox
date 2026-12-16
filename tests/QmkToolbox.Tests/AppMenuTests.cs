@@ -11,10 +11,6 @@ using Xunit;
 
 namespace QmkToolbox.Tests;
 
-/// <summary>
-/// Covers the native menu from <see cref="AppMenu.Build"/> over a real ViewModel: top-level
-/// shape, command wiring, and checkable items that track session and theme state.
-/// </summary>
 public sealed class AppMenuTests : IDisposable
 {
     private readonly string _settingsPath = Path.Combine(Path.GetTempPath(), $"appmenu-test-{Guid.NewGuid():N}.json");
@@ -193,7 +189,7 @@ public sealed class AppMenuTests : IDisposable
     [InlineData("Clear EEPROM", Key.E)]
     [InlineData("Set Left Hand", Key.Left)]
     [InlineData("Set Right Hand", Key.Right)]
-    public void ToolsAccelerators_MatchWhatTheWindowActuallyBinds(string header, Key key)
+    public void ToolsItems_AdvertiseTheirShortcuts(string header, Key key)
     {
         NativeMenu menu = AppMenu.Build(NewVm(isWindows: true, isLinux: false));
 

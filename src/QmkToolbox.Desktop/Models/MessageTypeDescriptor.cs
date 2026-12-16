@@ -5,9 +5,7 @@ namespace QmkToolbox.Desktop.Models;
 
 /// <summary>
 /// How the log renders one <see cref="MessageType"/>: stream discipline, leading prefix, and
-/// per-theme colours. Colours are plain <see cref="Color"/> structs rather than brushes, so model
-/// code such as <see cref="TerminalProjection"/> can read this table without pulling in view
-/// types; <c>MessageTypeStyles</c> derives cached brushes from it.
+/// per-theme colours.
 /// </summary>
 /// <param name="IsRawStream">
 /// True for types that carry a raw byte stream (tool stdout/stderr, HID console output); the
@@ -24,12 +22,12 @@ public sealed record MessageTypeDescriptor(
     Color? LightPrefixForeground = null);
 
 /// <summary>
-/// The single place that defines a message type's rendering. A new <see cref="MessageType"/>
-/// value needs a row here; the exhaustiveness test fails otherwise.
+/// Every <see cref="MessageType"/> value needs a row here; the exhaustiveness test fails
+/// otherwise.
 /// </summary>
 public static class MessageTypeDescriptors
 {
-    // Shared palette (light = same hue darkened for contrast on a light background).
+    // Each light colour is its dark counterpart's hue, darkened for contrast on a light background.
     private static readonly Color DarkText = Colors.White;
     private static readonly Color LightText = Color.Parse("#1A1A1A");
     private static readonly Color DarkMuted = Color.Parse("#C0C0C0");

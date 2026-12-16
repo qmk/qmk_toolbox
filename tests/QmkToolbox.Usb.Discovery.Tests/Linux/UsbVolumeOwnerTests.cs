@@ -20,7 +20,6 @@ public sealed class UsbVolumeOwnerTests : IDisposable
         _procMounts = Path.Combine(_root, "mounts");
         _sysBlock = Path.Combine(_root, "sys-class-block");
         Directory.CreateDirectory(_sysBlock);
-        // The canonical syspath of "our" USB device, as the tracker reports it.
         _deviceSyspath = Path.Combine(_root, "sys-devices", "usb3", "3-1");
         Directory.CreateDirectory(_deviceSyspath);
     }
@@ -71,7 +70,6 @@ public sealed class UsbVolumeOwnerTests : IDisposable
     [FactOnLinux]
     public void UnresolvableBlockDevice_Unknown()
     {
-        // No /sys/class/block entry for the source.
         string mount = AddVolume("RPI-RP2", "sdz9", ownerSyspath: null);
 
         Assert.Null(BelongsTo(mount, Device()));
@@ -88,7 +86,7 @@ public sealed class UsbVolumeOwnerTests : IDisposable
     [FactOnLinux]
     public void NonDeviceSource_Unknown()
     {
-        // e.g. a tmpfs mount has no block device to resolve.
+        // A tmpfs mount has no block device to resolve.
         string mount = AddVolume("RAMDISK", "tmpfs", ownerSyspath: null, source: "");
 
         Assert.Null(BelongsTo(mount, Device()));

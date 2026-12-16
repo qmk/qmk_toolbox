@@ -81,8 +81,6 @@ public static class BootloaderFactory
     };
 
     // A revision of 0x0936 marks QMK builds of bootloaders that reuse stock VID/PIDs.
-    // Only GetDeviceType checks it; AtmelDfuDevice and LufaHidDevice receive the
-    // already-resolved BootloaderType.
     private const ushort QmkRevisionMarker = 0x0936;
 
     public static BootloaderDevice? CreateDevice(UsbDeviceInfo device, BootloaderServices services)
@@ -110,9 +108,6 @@ public static class BootloaderFactory
         };
     }
 
-    // Fixed-VID/PID families (LUFA MS) arrive through DeviceMap; UF2 boards carry
-    // per-board VID/PIDs, so MarkerVolumeProbe identifies them by marker file on a
-    // mounted volume and creates the device here.
     public static BootloaderDevice CreateMassStorageDevice(
         BootloaderType type,
         UsbDeviceInfo device,

@@ -3,7 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader.Impl;
 
-/// <summary>Atmel DFU / QMK DFU bootloader device (ATmega/AT90USB, via dfu-programmer).</summary>
 internal sealed class AtmelDfuDevice : BootloaderDevice
 {
     public AtmelDfuDevice(UsbDeviceInfo device, BootloaderServices services, BootloaderType type)

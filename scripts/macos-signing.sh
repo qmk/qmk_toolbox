@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # macos-signing.sh: Code-sign and notarize QMK Toolbox using rcodesign.
 #
-# The bundled flash tools under resources/flashutils/osx are embedded *inside*
-# the single-file executable at publish time, so they must be signed BEFORE the
-# build. A full signed build therefore looks like:
+# The flash tools under resources/flashutils/osx are embedded in the single-file
+# executable at publish time, so they must be signed before the build. A full
+# signed build runs:
 #
 #   scripts/macos-signing.sh setup
 #   scripts/macos-signing.sh sign-resources resources/*/osx
@@ -79,8 +79,8 @@ is_macho() { file -b "$1" | grep -q "Mach-O"; }
 
 # The bundle path contains a space ("QMK Toolbox.app"), which the containerised
 # rcodesign invocation mishandles. Run the operation against a space-free
-# sibling name, restoring the original name afterwards (even on failure). The
-# (container) target path is appended as the final argument.
+# sibling name and restore the original name afterwards, even on failure. The
+# container target path is appended as the final argument.
 # Usage: rcodesign_on <host-target-path> <rcodesign subcommand + flags...>
 rcodesign_on() {
 	local target="$1"
@@ -140,9 +140,8 @@ cmd_setup() {
 }
 
 # Sign every Mach-O binary directly inside the given directories (non-recursive)
-# with the Developer ID Application certificate and the hardened runtime. Used
-# for the bundled flash tools and the hidapi dylib under resources/*/osx, which
-# get embedded into the single-file executable before the build.
+# with the Developer ID Application certificate and the hardened runtime: the
+# flash tools and the hidapi dylib under resources/*/osx.
 cmd_sign_resources() {
 	[[ $# -gt 0 ]] || die "usage: sign-resources <dir> [dir...]"
 	require_setup
@@ -167,10 +166,10 @@ cmd_sign_resources() {
 	done
 	log "Signed ${signed} Mach-O binaries in: $*"
 
-	# These are committed binaries; signing them in place dirties the working
-	# tree, which would make GitInfo stamp the build version "-dirty". Tell git
-	# to ignore the in-place changes so the subsequent rebuild reports the real
-	# (clean) commit. Only tracked files can be marked.
+	# These are committed binaries. Signing them in place dirties the working
+	# tree, and GitInfo would stamp the build version "-dirty". Mark them
+	# assume-unchanged so the rebuild reports the clean commit. Only tracked
+	# files can be marked.
 	local rel
 	for rel in "${rels[@]}"; do
 		if git -C "${REPO_ROOT}" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then

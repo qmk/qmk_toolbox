@@ -44,7 +44,6 @@ declare -A HIDAPI_NAMES=(
 TOOLS_ROOT="${REPO_ROOT}/resources/flashutils"
 HIDAPI_ROOT="${REPO_ROOT}/resources/hidapi"
 
-# Scratch dir for downloads and archive extraction, cleaned up on exit.
 SCRATCH_DIR="$(mktemp -d)"
 trap 'rm -rf "${SCRATCH_DIR}"' EXIT
 
@@ -79,8 +78,6 @@ for RID in "${!PLATFORMS[@]}"; do
     rm -f "${TOOLS_DIR}"/dfu-prefix "${TOOLS_DIR}"/dfu-prefix.exe \
           "${TOOLS_DIR}"/dfu-suffix "${TOOLS_DIR}"/dfu-suffix.exe
 
-    # hidapi native library: extract to a temp dir then rename to the name
-    # HidApi.Net 1.x searches for on this platform.
     echo "  qmk_hidapi-${FLASHUTILS_TAG}-${PLATFORM}.tar.zst -> ${HIDAPI_DIR}"
     HIDAPI_ARCHIVE="$(fetch_archive "qmk_hidapi-${FLASHUTILS_TAG}-${PLATFORM}.tar.zst")"
     HIDAPI_TMP="${SCRATCH_DIR}/hidapi-${RID}"

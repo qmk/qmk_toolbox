@@ -41,9 +41,6 @@ public class FlashToolProvider(string? resourceFolder = null, Assembly? resource
         ExtractAllResources();
     }
 
-    /// <summary>
-    /// Deletes the resource folder and re-extracts every bundled resource.
-    /// </summary>
     public void ClearAndReExtract()
     {
         ClearResourceFolder();
@@ -82,10 +79,6 @@ public class FlashToolProvider(string? resourceFolder = null, Assembly? resource
         }
     }
 
-    /// <summary>
-    /// Returns true when every embedded release manifest's COMMIT_DATE matches its
-    /// installed copy; the resource folder is then current.
-    /// </summary>
     private bool IsUpToDate(string folder) =>
         _resources.GetManifestResourceNames()
             .Where(n => n.StartsWith(ResourcePrefix + ".", StringComparison.Ordinal)
@@ -142,11 +135,15 @@ public class FlashToolProvider(string? resourceFolder = null, Assembly? resource
         using Stream? stream = _resources.GetManifestResourceStream($"{ResourcePrefix}.{file}");
         if (stream == null)
             return;
-        using var fileStream = new FileStream(destPath, FileMode.Create);
-        stream.CopyTo(fileStream);
+        // Written under a temporary name: an exit mid-copy must not leave a truncated file
+        // that the existence check above then accepts forever.
+        string partPath = destPath + ".part";
+        using (var fileStream = new FileStream(partPath, FileMode.Create))
+            stream.CopyTo(fileStream);
 
         if (!OperatingSystem.IsWindows() && IsExecutable(destPath))
-            MakeExecutable(destPath);
+            MakeExecutable(partPath);
+        File.Move(partPath, destPath, overwrite: true);
     }
 
     private string? FindReleaseManifest(string prefix) =>

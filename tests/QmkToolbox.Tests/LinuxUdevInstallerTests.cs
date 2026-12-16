@@ -13,7 +13,6 @@ namespace QmkToolbox.Tests;
 /// </summary>
 public class LinuxUdevInstallerTests
 {
-    /// <summary>Splits the installer's single sink back into separate stdout and stderr lists.</summary>
     private static MessageSink Sink(List<string> output, List<string> errors) =>
         (text, type) => (type == MessageType.Error ? errors : output).Add(text);
 

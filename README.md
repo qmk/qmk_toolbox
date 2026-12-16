@@ -37,7 +37,7 @@ Other bootloaders and flashers can be added if their commands are known.
 
 ## HID Console
 
-The Toolbox also reads HID messages on usage page `0xFF31` and usage `0x0074`, the same page and usage PJRC's [`hid_listen`](https://www.pjrc.com/teensy/hid_listen.html) uses.
+The Toolbox also reads HID messages on usage page `0xFF31` and usage `0x0074`, the same pair that PJRC's [`hid_listen`](https://www.pjrc.com/teensy/hid_listen.html) uses.
 
 With `CONSOLE_ENABLE = yes` in your keyboard's `rules.mk`, `xprintf()` prints to that console:
 
@@ -68,6 +68,8 @@ On Linux, QMK Toolbox offers to install udev rules the first time it runs. The r
 * **Linux (x86_64):** [qmk_toolbox-linux-x64](https://github.com/qmk/qmk_toolbox/releases/latest/download/qmk_toolbox-linux-x64)
 * **Linux (aarch64/arm64):** [qmk_toolbox-linux-arm64](https://github.com/qmk/qmk_toolbox/releases/latest/download/qmk_toolbox-linux-arm64)
 
+The Linux downloads are single executables. Run `chmod +x` on the file before launching it for the first time.
+
 ### Building from source
 
 Building a release runs three scripts. `fetch-tools.sh` needs `curl`, `jq`, `zstd` and `tar` on the host; the other two run their toolchains in Docker.
@@ -80,7 +82,7 @@ scripts/fetch-tools.sh
 scripts/publish-all.sh
 
 # 3. Assemble release artifacts (calls make-macos-app.sh, make-macos-dmg.sh and
-#    make-win-installer.sh internally)
+#    make-win-installer.sh)
 #    Outputs: artifacts/qmk_toolbox-linux-x64, qmk_toolbox-linux-arm64,
 #             qmk_toolbox.exe, qmk_toolbox_install.exe,
 #             qmk_toolbox-macOS.app.zip, qmk_toolbox-macOS.dmg
@@ -101,7 +103,7 @@ dotnet build QmkToolbox.slnx
 dotnet publish src/QmkToolbox.Desktop/QmkToolbox.Desktop.csproj -c Release -r <rid> --self-contained true -p:PublishSingleFile=true
 ```
 
-Where `<rid>` is `win-x64`, `osx-arm64`, `osx-x64`, `linux-x64`, or `linux-arm64`.
+Replace `<rid>` with `win-x64`, `osx-arm64`, `osx-x64`, `linux-x64`, or `linux-arm64`.
 
 ### Updating dependencies
 

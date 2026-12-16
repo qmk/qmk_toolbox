@@ -3,7 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader.Impl;
 
-/// <summary>Raspberry Pi BOOTSEL bootloader device (via picotool).</summary>
 internal sealed class PicotoolDevice : BootloaderDevice
 {
     public PicotoolDevice(UsbDeviceInfo device, BootloaderServices services)

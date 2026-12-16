@@ -27,8 +27,6 @@ internal static class WindowsSerialPorts
 
             HashSet<string> present = PresentComPorts();
 
-            // A single-interface serial device carries the port on its own instance; a
-            // composite device carries one per serial child function, in interface order.
             AddPortOf(instanceId, present, ports);
             if (Interop.Cfgmgr32.CM_Get_Child(out uint child, devNode, 0) == Interop.Cfgmgr32.CR_SUCCESS)
             {

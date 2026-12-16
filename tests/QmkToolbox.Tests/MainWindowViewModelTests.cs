@@ -122,6 +122,17 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
+    public void OpenFirmware_WithSupportedFileAfterARejectedOne_ClearsTheError()
+    {
+        MainWindowViewModel vm = NewVm("/docs/notes.txt");
+
+        vm.OpenFirmware("/fw/board.hex");
+
+        Assert.Null(vm.ErrorMessage);
+        Assert.Equal("/fw/board.hex", _session.FirmwarePath);
+    }
+
+    [Fact]
     public async Task OpenFile_PickedFile_SelectsFirmwareAsync()
     {
         _windowService.PickFirmwareFileAsync().Returns("/fw/picked.hex");

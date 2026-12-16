@@ -3,7 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader.Impl;
 
-/// <summary>HalfKay bootloader device (Teensy/Ergodox EZ, via teensy_loader_cli).</summary>
 internal sealed class HalfKayDevice : BootloaderDevice
 {
     public HalfKayDevice(UsbDeviceInfo device, BootloaderServices services)

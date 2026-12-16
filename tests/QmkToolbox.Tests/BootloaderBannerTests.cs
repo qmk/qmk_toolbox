@@ -7,9 +7,8 @@ namespace QmkToolbox.Tests;
 public class BootloaderBannerTests
 {
     /// <summary>
-    /// Regression guard: a new <see cref="BootloaderType"/> must be added to a banner row, or
-    /// excluded here, before it ships; otherwise the startup banner drifts from the
-    /// supported-bootloader set.
+    /// A new <see cref="BootloaderType"/> must be added to a banner row or excluded here;
+    /// otherwise the startup banner drifts from the supported-bootloader set.
     /// </summary>
     [Fact]
     public void EveryBootloaderTypeAppearsInExactlyOneBannerRow()

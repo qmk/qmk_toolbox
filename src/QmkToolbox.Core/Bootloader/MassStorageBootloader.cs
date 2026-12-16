@@ -26,19 +26,18 @@ internal sealed record MassStorageBootloader(
         new(BootloaderType.LufaMs, "LUFA MS", "FLASH.BIN", "FLASH.BIN", [".bin"],
             DeleteBeforeCopy: true, "Done, please eject drive now.", ProbeOnUnknownDevice: false),
 
-        // UF2 bootloaders intercept UF2 block writes regardless of file name and reboot when
-        // the write completes; NEW.UF2 is a safe 8.3 name (and what uf2conv.py uses) since
-        // firmware file names can exceed the volume's FAT limits.
+        // UF2 bootloaders intercept UF2 block writes whatever the file name and reboot when the
+        // write completes. Firmware file names can exceed the volume's FAT limits, so the copy
+        // uses the 8.3 name NEW.UF2, as uf2conv.py does.
         new(BootloaderType.Uf2, "UF2", "INFO_UF2.TXT", "NEW.UF2", [".uf2"],
             DeleteBeforeCopy: false, "Done, device should reboot automatically.", ProbeOnUnknownDevice: true,
             ReadUf2BoardId),
     ];
 
-    /// <summary>Families detected by marker probe on unknown mass-storage devices.</summary>
     public static IEnumerable<MassStorageBootloader> Probeable => All.Where(f => f.ProbeOnUnknownDevice);
 
-    // Returns the Board-ID: value from a UF2 marker file, or null when absent or unreadable
-    // (UF2 spec requires the file, but a missing ID must never break detection).
+    // The UF2 spec requires the marker file, but a missing or unreadable Board-ID must never
+    // break detection.
     private static string? ReadUf2BoardId(string markerPath)
     {
         const string prefix = "Board-ID:";

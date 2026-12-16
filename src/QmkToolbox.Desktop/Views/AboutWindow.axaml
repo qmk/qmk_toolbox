@@ -14,13 +14,13 @@
 
         <TextBlock Name="VersionText"
                    HorizontalAlignment="Center"
-                   Foreground="#C0C0C0" />
+                   Opacity="0.7" />
 
         <TextBlock Text="A flashing/debug utility for devices running QMK Firmware."
                    TextWrapping="Wrap"
                    HorizontalAlignment="Center"
                    TextAlignment="Center"
-                   Foreground="#C0C0C0" />
+                   Opacity="0.7" />
 
         <HyperlinkButton NavigateUri="https://github.com/qmk/qmk_toolbox"
                          HorizontalAlignment="Center"

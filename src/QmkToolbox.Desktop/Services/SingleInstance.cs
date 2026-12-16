@@ -1,4 +1,6 @@
 using System.IO.Pipes;
+using System.Net.Sockets;
+using System.Threading.Channels;
 
 namespace QmkToolbox.Desktop.Services;
 
@@ -13,6 +15,7 @@ internal sealed class SingleInstance : IDisposable
     private readonly Mutex _mutex;
     private readonly string _pipeName;
     private readonly CancellationTokenSource _stop = new();
+    private readonly Channel<string> _activations = Channel.CreateUnbounded<string>();
 
     private SingleInstance(Mutex mutex, string pipeName)
     {
@@ -20,14 +23,39 @@ internal sealed class SingleInstance : IDisposable
         _pipeName = pipeName;
     }
 
-    /// <summary>Claims <paramref name="name"/>, or returns null when another copy already holds it.</summary>
+    /// <summary>
+    /// Claims <paramref name="name"/> and starts accepting forwarded paths, or returns null when
+    /// another copy already holds it or the claim cannot be made at all.
+    /// </summary>
     public static SingleInstance? TryAcquire(string name)
     {
-        var mutex = new Mutex(false, $@"Global\{name}", out bool createdNew);
-        if (createdNew)
-            return new SingleInstance(mutex, PipeName(name));
-        mutex.Dispose();
-        return null;
+        try
+        {
+            // An unprefixed name is scoped to the terminal session on Unix, so copies started from
+            // two terminals would not see each other.
+            var mutex = new Mutex(false, $@"Global\{name}", out bool createdNew);
+            if (!createdNew)
+            {
+                mutex.Dispose();
+                return null;
+            }
+
+            var instance = new SingleInstance(mutex, PipeName(name));
+            // A copy that crashed leaves its socket file behind, and binding over it fails.
+            // Holding the mutex proves no live copy owns the file.
+            if (!OperatingSystem.IsWindows())
+                File.Delete(instance._pipeName);
+            // Accepting starts here, before the UI exists, so a copy launched a moment later
+            // finds a listener instead of timing out and opening a second window.
+            _ = Task.Run(() => instance.AcceptAsync(instance._stop.Token));
+            return instance;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
+        {
+            // The name or socket path belongs to another user. Running without the
+            // single-instance guarantee beats not starting.
+            return null;
+        }
     }
 
     /// <summary>
@@ -44,35 +72,55 @@ internal sealed class SingleInstance : IDisposable
             writer.Write(path);
             return true;
         }
-        catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException or SocketException)
         {
             return false;
         }
     }
 
-    /// <summary>Calls <paramref name="onActivated"/> on a pool thread with each forwarded path.</summary>
-    public void Listen(Action<string> onActivated)
-    {
-        // A copy that crashed leaves its socket file behind, and binding over it fails. Holding
-        // the mutex proves no live copy owns the file.
-        if (!OperatingSystem.IsWindows())
-            File.Delete(_pipeName);
-
-        _ = Task.Run(() => ListenAsync(onActivated, _stop.Token));
-    }
-
-    private async Task ListenAsync(Action<string> onActivated, CancellationToken stop)
-    {
-        while (!stop.IsCancellationRequested)
+    /// <summary>
+    /// Calls <paramref name="onActivated"/> on a pool thread with each forwarded path, starting
+    /// with any that arrived before this call.
+    /// </summary>
+    public void Listen(Action<string> onActivated) =>
+        _ = Task.Run(async () =>
         {
             try
             {
-                await using var server = new NamedPipeServerStream(
+                await foreach (string path in _activations.Reader.ReadAllAsync(_stop.Token))
+                    onActivated(path);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        });
+
+    private async Task AcceptAsync(CancellationToken stop)
+    {
+        while (!stop.IsCancellationRequested)
+        {
+            NamedPipeServerStream server;
+            try
+            {
+                server = new NamedPipeServerStream(
                     _pipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte,
                     PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-                await server.WaitForConnectionAsync(stop);
-                using var reader = new StreamReader(server);
-                onActivated(await reader.ReadToEndAsync(stop));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SocketException)
+            {
+                // The endpoint is taken; retrying would spin. Later copies time out and open
+                // their own window.
+                return;
+            }
+
+            try
+            {
+                await using (server)
+                {
+                    await server.WaitForConnectionAsync(stop);
+                    using var reader = new StreamReader(server);
+                    _activations.Writer.TryWrite(await reader.ReadToEndAsync(stop));
+                }
             }
             catch (OperationCanceledException)
             {
@@ -85,8 +133,8 @@ internal sealed class SingleInstance : IDisposable
         }
     }
 
-    // On Unix a rooted pipe name is used verbatim as the socket path, which keeps the file
-    // where Listen can remove a stale one.
+    // On Unix .NET uses a rooted pipe name verbatim as the socket path, so TryAcquire knows
+    // which file to delete when a crashed copy leaves one behind.
     private static string PipeName(string name) =>
         OperatingSystem.IsWindows() ? name : Path.Combine(Path.GetTempPath(), name + ".sock");
 

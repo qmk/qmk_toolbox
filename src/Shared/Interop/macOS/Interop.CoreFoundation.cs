@@ -3,7 +3,6 @@ using System.Runtime.Versioning;
 
 internal static partial class Interop
 {
-    /// <summary>CoreFoundation string/number unwrapping and the run loop the IOKit notification port attaches to.</summary>
     [SupportedOSPlatform("macos")]
     internal static class CoreFoundation
     {

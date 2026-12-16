@@ -8,8 +8,6 @@ using Xunit;
 namespace QmkToolbox.Tests;
 
 /// <summary>
-/// Verifies the CLI command strings produced by each bootloader device class.
-///
 /// A <see cref="CapturingProcessRunner"/> in the device's BootloaderServices records every
 /// launched command ("{tool} {args}") without forking a child process; GetToolPath resolves
 /// to the bare tool name so the captured line matches the invocation.
@@ -39,7 +37,6 @@ public class FlashCommandTests
             ProcessRunner = runner ?? new CapturingProcessRunner(),
         };
 
-    /// <summary>A sink that collects the device's error lines.</summary>
     private static MessageSink Errors(List<string> into) =>
         (text, type) => { if (type == MessageType.Error) into.Add(text); };
 
@@ -58,7 +55,6 @@ public class FlashCommandTests
         return dir;
     }
 
-    /// <summary>Creates a device via the factory and collects the commands its runner launched.</summary>
     private static async Task<List<string>> CommandsAsync(
         UsbDeviceInfo usb,
         IUsbDeviceResolver? resolver,

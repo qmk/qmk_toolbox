@@ -6,14 +6,10 @@ using Xunit;
 
 namespace QmkToolbox.Tests;
 
-/// <summary>
-/// Verifies that <see cref="FlashService.RunToolAsync"/> forwards tool output as a raw
-/// stream with embedded '\r'/'\n' intact.
-/// </summary>
 public class RunToolAsyncTests
 {
     [FactOnLinux] // spawns /usr/bin/printf via the real SystemProcessRunner
-    public async Task RunToolAsync_ForwardsOutputRaw_WithCrAndLfIntact()
+    public async Task RunToolAsync_ForwardsOutputRaw_WithCrAndLfIntactAsync()
     {
         IFlashToolProvider provider = Substitute.For<IFlashToolProvider>();
         provider.GetToolPath(Arg.Any<string>()).Returns("/usr/bin/printf");

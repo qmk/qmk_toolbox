@@ -4,9 +4,8 @@ using QmkToolbox.Core.Services;
 namespace QmkToolbox.Desktop.Services;
 
 /// <summary>
-/// Linux-only udev installer using qmk_id and 50-qmk.rules (bundled resources).
-/// Invokes pkexec to copy files into system directories and reload udev rules.
-/// All methods are no-ops on non-Linux platforms.
+/// Installs the bundled qmk_id helper and 50-qmk.rules into the system udev directories through
+/// pkexec, then reloads the udev rules. Does nothing on other platforms.
 /// </summary>
 public static class LinuxUdevInstaller
 {
@@ -79,9 +78,8 @@ public static class LinuxUdevInstaller
     /// </summary>
     internal static string BuildInstallScript(string qmkIdSrc, string rulesSrc)
     {
-        // Embed paths in single-quoted shell strings to prevent metacharacter expansion
-        // (e.g. '$', '`', '"' in a path would break double-quoted embedding).
-        // Single-quote escaping: replace each ' with '\'' (end quote, literal, reopen).
+        // Paths are single-quoted because '$', '`' or '"' in a path would break double-quoted
+        // embedding. Each ' in a path becomes '\'' (end quote, literal quote, reopen).
         static string shellSingleQuote(string p) => "'" + p.Replace("'", "'\\''") + "'";
 
         return $"""

@@ -25,8 +25,7 @@ public class FlashToolProviderTests
         Assert.EndsWith(Path.Combine("QMK", "Toolbox", "Resources"), folder);
     }
 
-    // One exact-path assertion pins all of: rooted, inside the resource folder, carrying the
-    // tool name, and no .exe suffix.
+    // Windows appends .exe to the tool name.
     [FactOnLinux]
     public void GetToolPath_CombinesResourceFolderAndToolName()
     {

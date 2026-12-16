@@ -1,6 +1,10 @@
 # Normalize line endings
 * text=auto
 
+# Shell scripts run inside Linux containers, even from a Windows checkout
+*.sh text eol=lf
+.husky/pre-commit text eol=lf
+
 # Binary resources: CRLF conversion would corrupt executables and shared libraries
 resources/**/* -text
 

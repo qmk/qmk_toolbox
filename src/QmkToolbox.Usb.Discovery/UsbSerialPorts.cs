@@ -32,8 +32,6 @@ public static class UsbSerialPorts
     /// only for descriptor-less devices. Entries are visited in node-name order, so a
     /// multi-port device yields its lower-numbered tty first.
     /// </summary>
-    /// <param name="sysClassTty">Overrides the sysfs tty class directory (used by tests).</param>
-    /// <param name="devDir">Overrides the device-node directory (used by tests).</param>
     internal static IEnumerable<string> EnumerateSerialPortsLinux(UsbDeviceInfo device, string sysClassTty = "/sys/class/tty", string devDir = "/dev")
     {
         if (!Directory.Exists(sysClassTty))

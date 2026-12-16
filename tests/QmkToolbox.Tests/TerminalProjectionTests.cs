@@ -34,7 +34,6 @@ public class TerminalProjectionTests
     [Fact]
     public void ToRuns_PlainLine_HasPrefixThenText()
     {
-        // Info renders a "* " prefix; the prefix occupies the first two offsets.
         IReadOnlyList<TerminalRun> runs = TerminalProjection.ToRuns(BufferOf("hello", MessageType.Info));
 
         Assert.Collection(runs,
@@ -46,7 +45,6 @@ public class TerminalProjectionTests
     [Fact]
     public void ToRuns_CarriageReturn_OverwritesKeepsOffsets()
     {
-        // \r returns to column 0, so "bb" overwrites the first two columns of "aaaaa".
         IReadOnlyList<TerminalRun> runs = TerminalProjection.ToRuns(BufferOf("aaaaa\rbb", Plain));
 
         Assert.Collection(runs,
@@ -88,7 +86,6 @@ public class TerminalProjectionTests
             r => { Assert.Equal(TerminalRunKind.Text, r.Kind); Assert.Equal(" ", r.Text); Assert.Equal(13, r.Start); },
             r => { Assert.Equal(TerminalRunKind.Url, r.Kind); Assert.Equal("https://b.com", r.Text); Assert.Equal(14, r.Start); });
 
-        // Every run begins exactly where the previous one ended.
         for (int i = 1; i < runs.Count; i++)
             Assert.Equal(runs[i - 1].Start + runs[i - 1].Text.Length, runs[i].Start);
         Assert.Equal(27, runs.TotalLength());

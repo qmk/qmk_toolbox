@@ -5,15 +5,12 @@ using QmkToolbox.Desktop.Services;
 
 namespace QmkToolbox.Desktop.Views;
 
-/// <summary>
-/// Restores a window's last position and size when it opens and records them when it closes.
-/// Placement policy lives in <see cref="WindowPlacement"/>; this is the Avalonia wiring.
-/// </summary>
 internal static class WindowPlacementHost
 {
     /// <summary>
-    /// Tracks <paramref name="window"/> under its type name. Each window writes settings as it
-    /// closes, because auxiliary windows close after the main window has already saved.
+    /// Restores <paramref name="window"/>'s last position and size when it opens and records
+    /// them, keyed by its type name, when it closes. Each window saves settings as it closes,
+    /// because auxiliary windows close after the main window has saved.
     /// </summary>
     public static void Track(Window window, SettingsService settings)
     {
@@ -34,7 +31,8 @@ internal static class WindowPlacementHost
 
         window.Closing += (_, e) =>
         {
-            if (e.Cancel)
+            // A maximised or minimised window reports that state's bounds, not its normal ones.
+            if (e.Cancel || window.WindowState != WindowState.Normal)
                 return;
             settings.Current.WindowBounds[key] =
                 new WindowBounds(window.Position.X, window.Position.Y, window.Width, window.Height);

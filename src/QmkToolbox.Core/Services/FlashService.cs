@@ -19,10 +19,9 @@ public static class FlashService
     /// quoting.</param>
     /// <param name="toolProvider">Resolves tool paths and working directory.</param>
     /// <param name="output">Optional callback for stdout/stderr chunks.</param>
-    /// <param name="runner">Process launcher; defaults to the real <see cref="SystemProcessRunner"/>.
-    /// A fake runner lets tests drive scripted output, start failures, and timeouts.</param>
-    /// <param name="timeProvider">Clock for the timeout; defaults to <see cref="TimeProvider.System"/>.
-    /// A fake provider lets tests trigger the timeout deterministically.</param>
+    /// <param name="runner">Process launcher; defaults to <see cref="SystemProcessRunner"/>.</param>
+    /// <param name="timeProvider">Clock for the timeout; defaults to
+    /// <see cref="TimeProvider.System"/>.</param>
     /// <param name="cancellationToken">Kills the tool early when signalled; the call then
     /// returns -1, as it does for any other failure.</param>
     public static async Task<int> RunToolAsync(
@@ -70,8 +69,9 @@ public static class FlashService
             }
             catch (Exception ex)
             {
-                // Abandonment, timeout, or pump failure (e.g. IOException mid-read). Whichever
-                // it is, the child must not be left running or abort the caller's remaining devices.
+                // Abandonment, timeout, or pump failure (e.g. IOException mid-read). In every case
+                // the child must not keep running, and the failure must not abort the caller's
+                // remaining devices.
                 output?.Invoke(ex switch
                 {
                     OperationCanceledException when cancellationToken.IsCancellationRequested =>
@@ -90,8 +90,8 @@ public static class FlashService
     }
 
     /// <summary>
-    /// Formats a tool name and arguments for display in the log (MessageType.Command).
-    /// Not used for process invocation; actual execution uses ProcessStartInfo.ArgumentList.
+    /// Formats the command for the log only; the process is started through
+    /// ProcessStartInfo.ArgumentList.
     /// </summary>
     private static string FormatCommandLine(string toolName, string[] args) =>
         string.Join(' ', [toolName, .. args.Select(a =>

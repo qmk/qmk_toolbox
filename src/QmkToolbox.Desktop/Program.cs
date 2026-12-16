@@ -5,7 +5,6 @@ using QmkToolbox.Desktop.Services;
 
 namespace QmkToolbox.Desktop;
 
-/// <summary>Application entry point.</summary>
 internal class Program
 {
     /// <summary>This copy's claim on being the only one running; null under the XAML previewer.</summary>

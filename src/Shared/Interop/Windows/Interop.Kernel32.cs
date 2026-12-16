@@ -4,7 +4,6 @@ using Microsoft.Win32.SafeHandles;
 
 internal static partial class Interop
 {
-    /// <summary>Module and thread identity, and the raw device I/O that maps a volume to its physical disk.</summary>
     [SupportedOSPlatform("windows")]
     internal static class Kernel32
     {

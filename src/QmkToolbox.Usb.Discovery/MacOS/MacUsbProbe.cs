@@ -6,12 +6,12 @@ using static Interop.IOKit;
 namespace QmkToolbox.Usb.Discovery.MacOS;
 
 /// <summary>
-/// macOS probe: IOKit matching notifications on a dedicated CFRunLoop thread, with no polling
-/// and no external watcher library. Arrivals are enriched straight off the arriving
-/// <c>io_service_t</c>; terminations carry identity and path for the tracker's removal
-/// matching. The initial notification drain delivers devices already present at registration;
-/// the startup sweep overlaps it and the tracker's duplicate-path guard drops the copies (both
-/// sides derive the path from IORegistryEntryGetPath, so the paths are identical).
+/// macOS probe: IOKit matching notifications on a dedicated CFRunLoop thread. Arrivals are
+/// enriched straight off the arriving <c>io_service_t</c>; terminations carry identity and path
+/// for the tracker's removal matching. The initial notification drain delivers devices already
+/// present at registration; the startup sweep overlaps it and the tracker's duplicate-path guard
+/// drops the copies (both sides derive the path from IORegistryEntryGetPath, so the paths are
+/// identical).
 /// </summary>
 [SupportedOSPlatform("macos")]
 internal sealed class MacUsbProbe : IUsbProbe

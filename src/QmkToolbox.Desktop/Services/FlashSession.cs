@@ -12,8 +12,7 @@ namespace QmkToolbox.Desktop.Services;
 /// The flashing workflow: firmware selection and history, MCU choice, auto-flash policy, and the
 /// readiness flags derived from the tracked bootloaders. Owns the USB detector's lifecycle and the
 /// orchestrator's state events. The invoker supplied at construction marshals property changes to
-/// the UI thread, so the UI binds directly and tests supply an immediate invoker. Log messages go
-/// to the output supplied at construction, which marshals them (see the composition root).
+/// the UI thread, so the UI binds directly.
 /// </summary>
 public partial class FlashSession : ObservableObject
 {

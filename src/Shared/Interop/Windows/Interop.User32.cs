@@ -3,7 +3,6 @@ using System.Runtime.Versioning;
 
 internal static partial class Interop
 {
-    /// <summary>Message-only window plumbing and device-change notification registration.</summary>
     [SupportedOSPlatform("windows")]
     internal static class User32
     {

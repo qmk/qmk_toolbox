@@ -2,10 +2,6 @@ using QmkToolbox.Usb.Hid;
 
 namespace QmkToolbox.Desktop.Services.Hid;
 
-/// <summary>
-/// Production probe over <see cref="UsbHidInterfaces"/>. HID interface discovery is
-/// enumeration-based; the tracker polls.
-/// </summary>
 internal sealed class HidInterfaceProbe : IHidProbe
 {
     // Open needs the full interface info behind a key; this map holds the latest enumeration.

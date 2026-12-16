@@ -21,8 +21,8 @@
     </Window.KeyBindings>
 
     <DockPanel>
-        <!-- In-window menu bar. Hidden wherever the platform hosts the native menu itself:
-             always on macOS, and on Linux desktops with a global menu bar. -->
+        <!-- Hidden wherever the platform hosts the native menu itself: always on macOS, and on
+             Linux desktops with a global menu bar. -->
         <Menu DockPanel.Dock="Top"
               IsVisible="{Binding !(NativeMenu.IsNativeMenuExported), RelativeSource={RelativeSource AncestorType=Window}}">
             <MenuItem Header="_File">
@@ -82,8 +82,8 @@
             </MenuItem>
         </Menu>
 
-        <!-- "Local file" group box. SharedSizeGroup keeps the label overlay's columns matched
-             to the content Grid, so "MCU (AVR only)" aligns with the left edge of the MCU combo. -->
+        <!-- SharedSizeGroup keeps the label overlay's columns matched to the content Grid, so
+             "MCU (AVR only)" aligns with the left edge of the MCU combo. -->
         <Panel DockPanel.Dock="Top" Margin="8,8,8,0" Grid.IsSharedSizeScope="True">
             <Border BorderBrush="{DynamicResource SemiColorBorder}"
                     BorderThickness="1"
@@ -119,7 +119,6 @@
                     </ComboBox>
                 </Grid>
             </Border>
-            <!-- Label overlay: columns share sizes with the content Grid above -->
             <Grid Margin="8,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -139,7 +138,6 @@
             </Grid>
         </Panel>
 
-        <!-- Action bar -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,6,8,6" Spacing="4">
             <CheckBox Content="Auto-Flash"
                       IsChecked="{Binding Session.AutoFlashEnabled}"
@@ -153,7 +151,6 @@
                     ToolTip.Tip="Reset the connected device and leave the bootloader" />
         </StackPanel>
 
-        <!-- Confirmation toast bar -->
         <Border DockPanel.Dock="Top"
                 IsVisible="{Binding IsConfirmVisible}"
                 BorderBrush="#FBBF24"
@@ -166,13 +163,12 @@
                     <Button Content="No" Command="{Binding ConfirmNoCommand}" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center" Spacing="3">
-                    <TextBlock Text="{Binding ConfirmTitle}" FontWeight="Bold" Foreground="#FBBF24" />
+                    <TextBlock Text="{Binding ConfirmTitle}" FontWeight="Bold" />
                     <TextBlock Text="{Binding ConfirmMessage}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <!-- Error toast bar -->
         <Border DockPanel.Dock="Top"
                 IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
                 BorderBrush="#F87171"
@@ -182,13 +178,12 @@
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="OK" Command="{Binding DismissErrorCommand}" VerticalAlignment="Center" />
                 <StackPanel VerticalAlignment="Center" Spacing="3">
-                    <TextBlock Text="File Type Error" FontWeight="Bold" Foreground="#F87171" />
+                    <TextBlock Text="File Type Error" FontWeight="Bold" />
                     <TextBlock Text="{Binding ErrorMessage}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <!-- Bottom link bar -->
         <Border DockPanel.Dock="Bottom"
                 BorderBrush="{DynamicResource SemiColorBorder}"
                 BorderThickness="0,1,0,0"

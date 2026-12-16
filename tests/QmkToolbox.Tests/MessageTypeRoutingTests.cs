@@ -39,8 +39,8 @@ public class MessageTypeRoutingTests
 
         vm.Log("abc", MessageType.CommandOutput);
 
-        Assert.Equal(3, vm.Buffer.Col);   // cursor advanced within the current line
-        Assert.Empty(vm.Buffer.Lines);    // nothing committed
+        Assert.Equal(3, vm.Buffer.Col);
+        Assert.Empty(vm.Buffer.Lines);
         Assert.Equal("abc", TerminalText.Flatten(vm.Buffer));
     }
 
@@ -51,8 +51,8 @@ public class MessageTypeRoutingTests
 
         vm.Log("hi", MessageType.Info);
 
-        Assert.Equal(0, vm.Buffer.Col);    // line ended, cursor home
-        Assert.Single(vm.Buffer.Lines);    // "hi" committed
+        Assert.Equal(0, vm.Buffer.Col);
+        Assert.Single(vm.Buffer.Lines);
         Assert.Equal("hi", TerminalText.Flatten(vm.Buffer));
     }
 
@@ -61,11 +61,11 @@ public class MessageTypeRoutingTests
     {
         var vm = new TestLog();
 
-        vm.Log("ab", MessageType.CommandOutput);  // raw partial line (Col > 0)
-        vm.Log("X", MessageType.Info);            // line message breaks it first
+        vm.Log("ab", MessageType.CommandOutput);
+        vm.Log("X", MessageType.Info);
 
         Assert.Equal(0, vm.Buffer.Col);
-        Assert.Equal(2, vm.Buffer.Lines.Count);   // "ab" then "X"
+        Assert.Equal(2, vm.Buffer.Lines.Count);
         Assert.Equal("ab\nX", TerminalText.Flatten(vm.Buffer));
     }
 

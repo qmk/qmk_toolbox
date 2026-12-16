@@ -13,10 +13,6 @@ internal static class LogBrushes
     public static readonly IBrush LightLinkHover = new SolidColorBrush(Color.Parse("#004A8F"));
 }
 
-/// <summary>
-/// Brush lookups derived from <see cref="MessageTypeDescriptors"/>. No per-type knowledge lives
-/// here; a new <see cref="MessageType"/> needs only its descriptor row.
-/// </summary>
 internal static class MessageTypeStyles
 {
     private static readonly IBrush Transparent = new ImmutableSolidColorBrush(Colors.Transparent);

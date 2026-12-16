@@ -14,9 +14,9 @@ public partial class DebugLogViewModel(
     // Debug Log keeps a shorter history than the main log.
     private const int MaxTraceLines = 2_000;
 
-    // The composition-root sink (App.axaml.cs) marshals callers to the UI thread before they
-    // reach here, so this method does not. Debug is a line type, so Log ends the line itself
-    // and needs no trailing '\n'.
+    // The composition-root sink (App.axaml.cs) marshals callers to the UI thread, so this
+    // method does not. Debug is a line type: Log ends the line, and the message needs no
+    // trailing '\n'.
     public void Append(string message) =>
         Log($"{DateTime.Now:HH:mm:ss.fff}  {message}", MessageType.Debug);
 }

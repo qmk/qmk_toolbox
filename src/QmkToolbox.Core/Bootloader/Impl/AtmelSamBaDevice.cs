@@ -3,7 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader.Impl;
 
-/// <summary>Atmel SAM-BA bootloader device (Massdrop, via mdloader).</summary>
 internal sealed class AtmelSamBaDevice : BootloaderDevice
 {
     public AtmelSamBaDevice(UsbDeviceInfo device, BootloaderServices services)

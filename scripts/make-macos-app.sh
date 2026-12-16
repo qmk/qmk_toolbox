@@ -2,9 +2,9 @@
 # make-macos-app.sh: Wrap a dotnet publish output into a macOS .app bundle and
 # zip it.
 #
-# Signing rewrites the bundle in place *after* the build, so the ZIP must be
-# rebuilt from the signed bundle. Pass --repack to skip building and only
-# (re)create the ZIP from the existing publish-osx-dmg/QMK Toolbox.app.
+# Signing rewrites the bundle in place after the build, so the ZIP must be
+# rebuilt from the signed bundle. Pass --repack to skip the build and recreate
+# the ZIP from the existing publish-osx-dmg/QMK Toolbox.app.
 #
 # Usage:  scripts/make-macos-app.sh [osx-arm64|osx-x64|osx-universal]   (default: osx-universal)
 #         scripts/make-macos-app.sh --repack        # re-zip the existing (signed) bundle
@@ -68,9 +68,9 @@ fi
 
 mkdir -p "${ARTIFACTS_DIR}"
 
-# Zip inside the container to avoid needing zip on the host. The -i flag is
-# required so Docker forwards the heredoc to bash's stdin. rm first so the ZIP is
-# rebuilt rather than updated in place (matters when re-zipping a signed bundle).
+# Zip inside the container so the host needs no zip. Docker forwards the heredoc
+# to bash's stdin only with -i. zip updates an existing archive in place, so
+# remove the old ZIP first (matters when re-zipping a signed bundle).
 rm -f "${ARTIFACTS_DIR}/qmk_toolbox-macOS.app.zip"
 docker run --rm -i \
     -v "${REPO_ROOT}:/app" \

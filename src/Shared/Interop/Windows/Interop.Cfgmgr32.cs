@@ -5,7 +5,6 @@ using System.Runtime.Versioning;
 // so a namespace-less internal type resolves in each without a using directive.
 internal static partial class Interop
 {
-    /// <summary>Configuration Manager: device instance lookup, devnode tree walking, and devnode properties.</summary>
     [SupportedOSPlatform("windows")]
     internal static class Cfgmgr32
     {

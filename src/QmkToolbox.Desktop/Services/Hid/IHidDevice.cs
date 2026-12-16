@@ -1,8 +1,5 @@
 namespace QmkToolbox.Desktop.Services.Hid;
 
-/// <summary>
-/// A connected HID device.
-/// </summary>
 public interface IHidDevice
 {
     ushort VendorId { get; }
@@ -11,7 +8,6 @@ public interface IHidDevice
     ushort RevisionBcd { get; }
     /// <summary>HID usage page (top-level category, e.g. <c>0xFF31</c> for QMK console).</summary>
     ushort UsagePage { get; }
-    /// <summary>HID usage within the usage page.</summary>
     ushort Usage { get; }
     string ManufacturerString { get; }
     string ProductString { get; }

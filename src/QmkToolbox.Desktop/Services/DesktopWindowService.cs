@@ -14,9 +14,8 @@ public sealed class DesktopWindowService(
     private readonly Dictionary<Type, Window> _singletons = [];
 
     /// <summary>
-    /// Binds the service to its owner window. The composition root constructs the service before
-    /// any window exists, but every window-facing member runs from UI inside the owner window, so
-    /// none can run before attachment.
+    /// Binds the service to its owner window. The service is constructed before any window
+    /// exists, and every other member throws until this is called.
     /// </summary>
     public void AttachWindow(Window owner)
     {
@@ -62,8 +61,8 @@ public sealed class DesktopWindowService(
     public void ShowKeyTester() =>
         ShowSingleton(() => new KeyTesterWindow { DataContext = new KeyTesterViewModel() });
 
-    // The console window scopes the listener's lifecycle: created here, then disposed by
-    // HidConsoleWindow.OnClosed through HidConsoleViewModel.Dispose.
+    // The console window owns its listener: HidConsoleWindow.OnClosed disposes it through
+    // HidConsoleViewModel.Dispose.
     public void ShowHidConsole() =>
         ShowSingleton(() =>
         {

@@ -35,7 +35,6 @@ public class SettingsService
     /// <summary>Receives save failures; when unset they go only to Debug output.</summary>
     public MessageSink? Output { get; set; }
 
-    /// <param name="settingsPath">Overrides the settings file location (used by tests).</param>
     public SettingsService(string? settingsPath = null)
     {
         _settingsPath = settingsPath ?? Path.Combine(

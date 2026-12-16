@@ -4,8 +4,7 @@ using QmkToolbox.Core.Services;
 namespace QmkToolbox.Desktop.Services;
 
 /// <summary>
-/// Windows-only driver installer using qmk_driver_installer.exe (bundled resource).
-/// All methods are no-ops on non-Windows platforms.
+/// Runs the bundled qmk_driver_installer.exe elevated. Does nothing on other platforms.
 /// </summary>
 public static class WindowsDriversInstaller
 {

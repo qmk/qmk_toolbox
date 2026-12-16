@@ -3,7 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader.Impl;
 
-/// <summary>BootloadHID bootloader device (Atmel/PS2AVRGB, via bootloadHID).</summary>
 internal sealed class BootloadHidDevice : BootloaderDevice
 {
     public BootloadHidDevice(UsbDeviceInfo device, BootloaderServices services)

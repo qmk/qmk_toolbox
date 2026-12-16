@@ -1,7 +1,6 @@
 
 namespace QmkToolbox.Usb.Discovery.Linux;
 
-/// <summary>Reads USB device attributes from a Linux sysfs device node.</summary>
 internal static class LinuxUsbSysfs
 {
     /// <summary>

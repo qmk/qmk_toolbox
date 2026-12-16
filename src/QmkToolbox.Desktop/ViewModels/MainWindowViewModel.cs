@@ -10,11 +10,6 @@ using QmkToolbox.Desktop.Services;
 
 namespace QmkToolbox.Desktop.ViewModels;
 
-/// <summary>
-/// Thin adapter binding Avalonia to the <see cref="FlashSession"/>: theme switching, the
-/// confirm-dialog protocol, the auxiliary windows, and startup logging. Flash state, policy, and
-/// commands all live on the session; XAML binds to them through <see cref="Session"/>.
-/// </summary>
 public partial class MainWindowViewModel : LogViewModelBase
 {
     [ObservableProperty] private string _themeVariant = "Default";
@@ -66,11 +61,11 @@ public partial class MainWindowViewModel : LogViewModelBase
             OpenFirmware(filePath);
     }
 
-    /// <summary>Loads a firmware file handed over by the shell; any other file type raises the error bar instead.</summary>
     public void OpenFirmware(string path)
     {
         if (FirmwareFiles.IsFirmwareFile(path))
         {
+            ErrorMessage = null;
             Session.SetFirmwarePath(path);
             return;
         }
@@ -138,7 +133,6 @@ public partial class MainWindowViewModel : LogViewModelBase
         _confirmTcs = null;
     }
 
-    /// <summary>Persists the theme and the session's flash settings.</summary>
     public void SaveSettings()
     {
         Settings.Current.ThemeVariant = ThemeVariant;

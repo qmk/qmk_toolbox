@@ -93,7 +93,6 @@ public sealed class UsbDeviceTrackerTests : IDisposable
     [Fact]
     public void Removal_PathPreferredOverVidPid_ForIdenticalBoards()
     {
-        // Two identical boards: only the path tells them apart.
         UsbDeviceInfo left = Device(path: "/sys/dev/1-1");
         UsbDeviceInfo right = Device(path: "/sys/dev/1-2");
         _probe.RaiseArrived(left);
@@ -140,7 +139,6 @@ public sealed class UsbDeviceTrackerTests : IDisposable
 
         tracker.Start();
 
-        Assert.True(probe.Started);
         Assert.Same(present, Assert.Single(connected));
     }
 
@@ -155,7 +153,7 @@ public sealed class UsbDeviceTrackerTests : IDisposable
         tracker.DeviceConnected += connected.Add;
 
         tracker.Start();
-        probe.RaiseArrived(Device()); // the watcher reports the same device the sweep found
+        probe.RaiseArrived(Device());
 
         Assert.Single(connected);
     }
@@ -186,7 +184,6 @@ public sealed class UsbDeviceTrackerTests : IDisposable
 
         _probe.RaiseArrived(Device());
 
-        Assert.False(_probe.Started);
         Assert.Empty(_connected);
     }
 

@@ -19,6 +19,17 @@ jobs:
       with:
         fetch-depth: 0
 
+    - name: Check release tag matches version
+      if: github.event_name == 'release'
+      env:
+        TAG: ${{ github.event.release.tag_name }}
+      run: |
+        version="$(sed -n 's/.*<Version>\([^<]*\)<.*/\1/p' src/QmkToolbox.Desktop/QmkToolbox.Desktop.csproj)"
+        if [ "${TAG}" != "${version}" ]; then
+          echo "::error::Release tag ${TAG} does not match version ${version}; run scripts/update-version.sh first."
+          exit 1
+        fi
+
     - name: Check formatting
       run: ./scripts/check-format.sh
 
@@ -47,18 +58,21 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: qmk_toolbox-linux
+        if-no-files-found: error
         path: artifacts/*-linux-*
 
     - name: Upload artifacts (Windows)
       uses: actions/upload-artifact@v7
       with:
         name: qmk_toolbox-windows
+        if-no-files-found: error
         path: artifacts/*.exe
 
     - name: Upload artifacts (macOS)
       uses: actions/upload-artifact@v7
       with:
         name: qmk_toolbox-macos
+        if-no-files-found: error
         path: |
           artifacts/*.app.zip
           artifacts/*.dmg
@@ -114,6 +128,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: qmk_toolbox-macos-signed
+        if-no-files-found: error
         path: |
           artifacts/*.app.zip
           artifacts/*.dmg
@@ -146,6 +161,7 @@ jobs:
 
     - uses: softprops/action-gh-release@v3
       with:
+        fail_on_unmatched_files: true
         files: |
           qmk_toolbox-macOS.app.zip
           qmk_toolbox-macOS.dmg
@@ -192,6 +208,7 @@ jobs:
         prerelease: true
         make_latest: false
         target_commitish: ${{ github.sha }}
+        fail_on_unmatched_files: true
         files: |
           qmk_toolbox-macOS.app.zip
           qmk_toolbox-macOS.dmg

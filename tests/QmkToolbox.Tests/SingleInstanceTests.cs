@@ -32,6 +32,17 @@ public sealed class SingleInstanceTests : IDisposable
     }
 
     [Fact]
-    public void Forward_WhenNoCopyAnswers_ReportsFailure() =>
-        Assert.False(SingleInstance.Forward(_name, ""));
+    public async Task Forward_BeforeTheCopyListens_IsDeliveredOnceItDoesAsync()
+    {
+        Assert.True(SingleInstance.Forward(_name, "/fw/early-launch.hex"));
+
+        var received = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _first.Listen(received.SetResult);
+
+        Assert.Equal("/fw/early-launch.hex", await received.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public void Forward_WhenNoCopyHoldsTheName_ReportsFailure() =>
+        Assert.False(SingleInstance.Forward(_name + "-unclaimed", ""));
 }

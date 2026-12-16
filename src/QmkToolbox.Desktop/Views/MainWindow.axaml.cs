@@ -6,10 +6,6 @@ using QmkToolbox.Desktop.ViewModels;
 
 namespace QmkToolbox.Desktop.Views;
 
-/// <summary>
-/// Main application window: hosts firmware selection, flashing controls, and the log panel.
-/// Lifecycle wiring lives in <see cref="MainWindowHost"/>; this class handles only drag-drop.
-/// </summary>
 public partial class MainWindow : Window
 {
     public MainWindow()

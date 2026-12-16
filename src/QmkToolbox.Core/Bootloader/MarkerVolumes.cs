@@ -2,7 +2,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader;
 
-/// <summary>Picks the volume a mass-storage bootloader is flashed through.</summary>
 internal static class MarkerVolumes
 {
     /// <summary>

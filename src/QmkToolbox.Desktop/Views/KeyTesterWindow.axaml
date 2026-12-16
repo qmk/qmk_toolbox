@@ -14,17 +14,14 @@
     </Design.DataContext>
 
     <DockPanel>
-        <!-- Status bar -->
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="8,4" Spacing="8">
             <TextBlock Text="Last key:" VerticalAlignment="Center" />
             <TextBlock Text="{Binding LastKeycode}" VerticalAlignment="Center" Width="160" />
             <TextBlock Text="Scan code:" VerticalAlignment="Center" />
             <TextBlock Text="{Binding LastScanCode}" VerticalAlignment="Center" Width="70" />
-            <Button Content="Reset" Command="{Binding ResetCommand}" />
+            <Button Content="Reset" Command="{Binding ResetCommand}" Focusable="False" />
         </StackPanel>
 
-        <!-- Key positions come from the ViewModel's layout table; KeyStateConverters map
-             key state and theme variant to colours. -->
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Keys}" Width="1040" Height="278" Margin="8">
                 <ItemsControl.ItemsPanel>

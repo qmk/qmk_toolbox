@@ -3,7 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader.Impl;
 
-/// <summary>WB32 DFU bootloader device (WestBerryTech, via wb32-dfu-updater_cli).</summary>
 internal sealed class Wb32DfuDevice : BootloaderDevice
 {
     public Wb32DfuDevice(UsbDeviceInfo device, BootloaderServices services)

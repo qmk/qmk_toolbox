@@ -5,11 +5,6 @@ using QmkToolbox.Desktop.Models;
 
 namespace QmkToolbox.Desktop.ViewModels;
 
-/// <summary>
-/// Base for viewmodels that own a terminal buffer. The UI-thread marshaller and the clipboard
-/// writer arrive at construction, so a log-producing callback can never run before they exist.
-/// </summary>
-/// <param name="maxLogLines">Lines the buffer keeps before trimming the oldest.</param>
 public abstract partial class LogViewModelBase(
     Func<Func<Task>, Task> uiInvoker, Func<string, Task> setClipboardText, int maxLogLines = 10_000) : ObservableObject
 {
@@ -18,12 +13,11 @@ public abstract partial class LogViewModelBase(
     protected void Invoke(Action action) =>
         _ = uiInvoker(() => { action(); return Task.CompletedTask; });
 
-    // Writes to the log, routing on the message type's stream discipline (see
-    // MessageTypeDescriptor.IsRawStream):
+    // Routes on the message type's stream discipline (MessageTypeDescriptor.IsRawStream):
     //  - Raw types (tool stdout/stderr, HID console) go straight to the buffer, which interprets
-    //    '\r'/'\n' like a terminal and invents no line breaks: Log("#") three times renders "###".
-    //  - Line types (status, errors, command echo) are discrete: they start at column 0, breaking
-    //    a partial raw-stream line if one is pending, and end the line.
+    //    '\r' and '\n' like a terminal and adds no line breaks: Log("#") three times renders "###".
+    //  - Line types (status, errors, command echo) start at column 0, breaking a pending partial
+    //    raw-stream line, and end the line.
     public void Log(string text, MessageType type)
     {
         if (MessageTypeDescriptors.For(type).IsRawStream)

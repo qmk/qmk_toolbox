@@ -23,9 +23,9 @@ detector.Stop();
 
 ## Working with devices
 
-- `DeviceConnected` delivers a `UsbDeviceInfo` snapshot: VID/PID, `bcdDevice` revision, manufacturer and product strings, the platform's device path, the OS driver name where available, and whether the device exposes a mass-storage interface.
+- `DeviceConnected` delivers a `UsbDeviceInfo` snapshot: VID/PID, `bcdDevice` revision, manufacturer and product strings, the platform's device path, the bound OS drivers where the platform reports them, and whether the device exposes a mass-storage interface.
 - `DeviceDisconnected` delivers the same instance `DeviceConnected` did, so key your state by reference and compare devices with `==`. The detector reports each device once and filters out USB hubs.
-- The detector raises events on its own thread, not your UI thread, so marshal in your handler.
+- The detector raises live events on its own thread, and `Start()` delivers the devices already connected on the thread that calls it. Marshal in your handler either way.
 - Assign `DiagnosticTrace` to receive the detector's trace lines (`[USB+]`/`[USB-]`) when troubleshooting.
 
 ## Serial ports and volumes

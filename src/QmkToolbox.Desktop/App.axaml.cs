@@ -37,20 +37,17 @@ public partial class App : Application
             MainWindow? mainWindow = null;
             Task setClipboardTextAsync(string text) => mainWindow?.Clipboard?.SetTextAsync(text) ?? Task.CompletedTask;
 
-            // The Debug Log must accumulate trace from startup, so its ViewModel outlives any
-            // window: opening the window shows what already happened, not only what follows.
+            // The Debug Log accumulates trace from startup, so its ViewModel outlives every window.
             var debugLog = new DebugLogViewModel(
                 Avalonia.Threading.Dispatcher.UIThread.InvokeAsync, setClipboardTextAsync);
 
             var settings = new SettingsService();
 
-            // Each HID console window creates its own tracker and disposes it on close.
             var windowService = new DesktopWindowService(
                 () => new Services.Hid.HidDeviceTracker(), debugLog, settings);
 
-            // Every producer writes through this one output, which marshals onto the UI thread
-            // and dispatches on message type; no caller marshals for itself. The main log
-            // resolves its ViewModel lazily because it is constructed below.
+            // Every producer writes through this one output. It marshals onto the UI thread, so no
+            // caller marshals for itself.
             MainWindowViewModel? mainVm = null;
             void output(string message, Core.Models.MessageType type) =>
                 _ = Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
@@ -68,8 +65,6 @@ public partial class App : Application
                 toolProvider, new UsbDeviceResolver(), output);
             var orchestrator = new FlashOrchestrator(bootloaderServices);
 
-            // The session takes its UI invoker at construction, so USB events are marshalled
-            // from the moment Start() is called.
             var session = new FlashSession(
                 Avalonia.Threading.Dispatcher.UIThread.InvokeAsync,
                 usbDetector,

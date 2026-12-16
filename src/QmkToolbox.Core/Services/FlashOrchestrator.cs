@@ -15,17 +15,13 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
 {
     private static readonly bool IsWindows = OperatingSystem.IsWindows();
 
-    // Guards _bootloaders.
     private readonly Lock _stateLock = new();
 
-    // Allows a single in-flight operation for RunExclusiveAsync; a second attempt is refused
-    // rather than queued.
     private readonly SemaphoreSlim _operationGate = new(1, 1);
 
     private readonly List<BootloaderDevice> _bootloaders = [];
 
-    // The device the in-flight operation is working on, and the source that abandons it. Both
-    // are guarded by _stateLock, which orders them against a removal arriving on another thread.
+    // Guarded by _stateLock, which orders both against a removal arriving on another thread.
     private BootloaderDevice? _operationDevice;
     private CancellationTokenSource? _operationCts;
 
@@ -42,7 +38,6 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
         get { lock (_stateLock) return _bootloaders.Count; }
     }
 
-    /// <summary>True while a flash / reset / EEPROM / resource-maintenance operation is running.</summary>
     public bool IsBusy => _operationGate.CurrentCount == 0;
 
     private List<BootloaderDevice> SnapshotBootloaders()
@@ -52,10 +47,10 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
     }
 
     /// <summary>
-    /// Registers a connected USB device as a bootloader if recognised.
-    /// Returns <see langword="true"/> if a bootloader device was added (caller may trigger auto-flash).
-    /// Devices outside the VID/PID map go to <see cref="MarkerVolumeProbe"/>, so completion
-    /// can lag the arrival by however long the user takes to mount a drive.
+    /// Registers a connected USB device as a bootloader if recognised, and returns
+    /// <see langword="true"/> when one was added. Devices outside the VID/PID map go to
+    /// <see cref="MarkerVolumeProbe"/>, so completion can lag the arrival by however long the user
+    /// takes to mount a drive.
     /// </summary>
     public async Task<bool> OnDeviceConnectedAsync(UsbDeviceInfo device, bool showAllDevices)
     {
@@ -78,8 +73,8 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
             $"[ORCH+] {device.TraceVidPidRev} path:{device.TracePath}" +
             $" -> {bd.Name}  (bootloaders:{BootloaderCount})", MessageType.Debug);
         StateChanged?.Invoke();
-        // Await port resolution (instant for most devices; up to ~2.5 s for serial-port
-        // bootloaders) so the connected message includes the resolved port in ToString().
+        // The connected message names the resolved port, so it waits for port resolution: instant
+        // for most devices, up to ~2.5 s for serial-port bootloaders.
         _ = bd.WhenReadyAsync().ContinueWith(_ =>
         {
             Output($"{bd.Name} device connected{WindowsDriverSuffix(bd)}: {bd}", MessageType.Bootloader);
@@ -95,7 +90,6 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
         return true;
     }
 
-    // A marker volume already backing a registered mass-storage device can't be claimed again.
     private bool IsMountClaimed(string mount) =>
         SnapshotBootloaders().Any(b => b is MassStorageDevice ms && ms.MountPoint == mount);
 

@@ -17,7 +17,7 @@ public interface IUsbEventsDetector : IDisposable
     /// </summary>
     event Action<UsbDeviceInfo> DeviceDisconnected;
 
-    /// <summary>Receives diagnostic trace lines for USB events. Called on the detector's own thread; marshal in your handler.</summary>
+    /// <summary>Receives diagnostic trace lines for USB events. Called on whichever thread raises the event being traced; marshal in your handler.</summary>
     Action<string>? DiagnosticTrace { get; set; }
 
     /// <summary>Starts monitoring for USB device events. Throws if the platform's notification mechanism cannot be set up.</summary>

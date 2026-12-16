@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settings for the coverlet "XPlat Code Coverage" collector (dotnet test).
      The exclusions limit the coverage number to code the test suite can reach:
-     Views and App/Program/DesktopWindowService are Avalonia glue that only runs in
+     Views and App/Program/DesktopWindowService are Avalonia glue that runs only in
      a live app, and generated code (CompiledAvaloniaXaml, MVVM source generators)
-     is noise. Everything else in Desktop counts: platform adapters at 0% are
-     untested code, not candidates for exclusion. -->
+     is noise. Everything else in Desktop counts: a platform adapter at 0% is
+     untested code and stays in the number. -->
 <RunSettings>
   <DataCollectionRunSettings>
     <DataCollectors>

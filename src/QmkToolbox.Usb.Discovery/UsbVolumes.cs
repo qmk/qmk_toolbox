@@ -66,8 +66,6 @@ public static class UsbVolumes
     /// Scans a /proc/mounts-format table for volumes whose block device sits beneath the
     /// device's syspath. Entries appear in mount order.
     /// </summary>
-    /// <param name="procMounts">Overrides the mount table (used by tests).</param>
-    /// <param name="sysClassBlockRoot">Overrides the sysfs block class directory (used by tests).</param>
     internal static IEnumerable<string> EnumerateVolumesLinux(
         UsbDeviceInfo device, string procMounts = "/proc/mounts", string sysClassBlockRoot = "/sys/class/block")
     {

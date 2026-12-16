@@ -50,9 +50,9 @@ public static class UsbVolumeOwner
         if (MacUsbRegistry.FindVolumeOwner(mountPoint) is not { } owner)
             return null;
 
-        // Registry paths are exact; VID/PID equality covers a path-format mismatch between the
-        // hotplug event's path and IORegistryEntryGetPath (identical devices then stay
-        // indistinguishable; ownership between them is genuinely ambiguous).
+        // Registry paths are exact. VID/PID equality covers a path-format mismatch between the
+        // hotplug event's path and IORegistryEntryGetPath; two identical devices then both match,
+        // because nothing else tells them apart.
         return (device.DevicePath.Length > 0 && owner.DevicePath == device.DevicePath)
             || (owner.VendorId == device.VendorId && owner.ProductId == device.ProductId);
     }
@@ -75,7 +75,6 @@ public static class UsbVolumeOwner
         return blockSyspath.StartsWith(device.DevicePath + "/", StringComparison.Ordinal);
     }
 
-    /// <summary>Finds the mount source (e.g. <c>/dev/sdb1</c>) for a mount point in a /proc/mounts-format table.</summary>
     private static string? FindMountSource(string mountPoint, string procMounts)
     {
         try

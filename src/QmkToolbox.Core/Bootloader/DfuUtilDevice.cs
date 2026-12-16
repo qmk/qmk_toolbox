@@ -3,10 +3,6 @@ using QmkToolbox.Usb.Discovery;
 
 namespace QmkToolbox.Core.Bootloader;
 
-/// <summary>
-/// Bootloader device for the dfu-util families (<see cref="DfuUtilBootloader.All"/>); accepts
-/// only .bin firmware files. The <c>-d</c> device ID is the arriving device's own VID/PID.
-/// </summary>
 internal sealed class DfuUtilDevice : BootloaderDevice
 {
     private readonly DfuUtilBootloader _family;
@@ -31,8 +27,7 @@ internal sealed class DfuUtilDevice : BootloaderDevice
         return RunToolAsync("dfu-util", args);
     }
 
-    // Only reachable when IsResettable (the orchestrator filters on it); a null suffix
-    // degrades to a plain dfu-util invocation.
+    // The orchestrator calls this only when IsResettable, so ResetSuffix is non-null here.
     public override Task ResetAsync(string mcu)
     {
         string[] args = ["-a", _family.AltSetting.ToString(CultureInfo.InvariantCulture), "-d", DeviceId, .. _family.ResetSuffix ?? []];

@@ -42,8 +42,6 @@ public class WindowPlacementTests
         Assert.Equal(new PixelPoint(100, 200), position);
     }
 
-    // A window saved on a monitor that has since been unplugged keeps its size but falls
-    // back to the default position.
     [Fact]
     public void Restore_OffScreenPosition_DropsPositionAndKeepsSize()
     {

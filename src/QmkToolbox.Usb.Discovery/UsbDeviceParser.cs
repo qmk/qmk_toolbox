@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 
 namespace QmkToolbox.Usb.Discovery;
 
-/// <summary>USB device path and ID parsing helpers.</summary>
 internal static class UsbDeviceParser
 {
     private static readonly Regex HwIdRegex = new(

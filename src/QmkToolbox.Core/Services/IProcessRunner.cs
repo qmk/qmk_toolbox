@@ -1,8 +1,5 @@
 namespace QmkToolbox.Core.Services;
 
-/// <summary>
-/// Starts an external process.
-/// </summary>
 public interface IProcessRunner
 {
     /// <summary>
@@ -12,7 +9,6 @@ public interface IProcessRunner
     IRunningProcess Start(string fileName, string workingDir, IReadOnlyList<string> args);
 }
 
-/// <summary>A started process: its output streams, completion, exit code, and kill switch.</summary>
 public interface IRunningProcess : IDisposable
 {
     StreamReader StandardOutput { get; }

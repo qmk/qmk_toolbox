@@ -3,8 +3,8 @@ using QmkToolbox.Core.Models;
 namespace QmkToolbox.Core.Bootloader;
 
 /// <summary>
-/// Startup-banner catalogue of supported bootloaders and ISP flashers. Each row names the
-/// <see cref="BootloaderType"/>s it covers; an exhaustiveness test fails when a type has no banner row.
+/// Startup-banner lines for the supported bootloaders and ISP flashers. A test fails when a
+/// <see cref="BootloaderType"/> has no row.
 /// </summary>
 public static class BootloaderBanner
 {

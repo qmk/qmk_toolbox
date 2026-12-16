@@ -7,8 +7,7 @@ namespace QmkToolbox.Tests;
 
 /// <summary>
 /// Drives HidConsoleViewModel through the IHidListener seam with a fake listener. The ViewModel
-/// runs with an immediate invoker, so event handling executes synchronously. Devices are keyed by
-/// DevicePath, so two identical keyboards (same label) stay distinct.
+/// runs with an immediate invoker, so event handling executes synchronously.
 /// </summary>
 public class HidConsoleViewModelTests
 {

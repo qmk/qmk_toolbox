@@ -8,11 +8,10 @@ using QmkToolbox.Desktop.ViewModels;
 namespace QmkToolbox.Desktop;
 
 /// <summary>
-/// Builds the window's native menu (File / Tools / Help). NativeMenu.Menu on a Window doesn't
-/// inherit DataContext, so {Binding} in AXAML resolves to null and disables every item;
-/// commands reference the ViewModel and its session directly, and checkable items track their
-/// source property through its change notifications. The macOS application menu (the bold "QMK Toolbox"
-/// entry) is separate; App.axaml and App.axaml.cs own it.
+/// Builds the window's native menu (File / Tools / Help) in code. NativeMenu.Menu on a Window
+/// does not inherit DataContext, so a {Binding} in AXAML resolves to null and disables every
+/// item. The macOS application menu (the bold "QMK Toolbox" entry) is separate; App.axaml and
+/// App.axaml.cs own it.
 /// </summary>
 public static class AppMenu
 {
@@ -139,8 +138,7 @@ public static class AppMenu
         return item;
     }
 
-    // The subscription lives for the source's lifetime; the menu and its ViewModel are both
-    // application-lifetime objects, so nothing needs to unsubscribe.
+    // Never unsubscribes: the menu and its source both live as long as the application.
     private static void Track(
         NativeMenuItem item, INotifyPropertyChanged source, string propertyName, Func<bool> isChecked)
     {
