@@ -5,7 +5,6 @@ using Avalonia.Input.Platform;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using QmkToolbox.Core.Services;
-using QmkToolbox.Desktop.Models;
 using QmkToolbox.Desktop.Services;
 using QmkToolbox.Desktop.ViewModels;
 using QmkToolbox.Desktop.Views;
@@ -95,13 +94,21 @@ public partial class App : Application
                 activatable.Activated += (_, e) =>
                 {
                     if (e is FileActivatedEventArgs { Files: [IStorageItem file, ..] }
-                        && file.TryGetLocalPath() is { } path
-                        && FirmwareFiles.IsFirmwareFile(path))
+                        && file.TryGetLocalPath() is { } path)
                     {
-                        session.SetFirmwarePath(path);
+                        vm.OpenFirmware(path);
                     }
                 };
             }
+
+            Program.Instance?.Listen(path => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (mainWindow.WindowState == WindowState.Minimized)
+                    mainWindow.WindowState = WindowState.Normal;
+                mainWindow.Activate();
+                if (path.Length > 0)
+                    vm.OpenFirmware(path);
+            }));
 
             // Serves Windows and Linux only: on macOS the NSMenuBar reads NativeMenu.Menu from
             // the Application during Initialize(), before this method runs, so this SetMenu

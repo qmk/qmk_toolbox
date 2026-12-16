@@ -1,0 +1,37 @@
+using QmkToolbox.Desktop.Services;
+using Xunit;
+
+namespace QmkToolbox.Tests;
+
+/// <summary>Runs two claims on one per-test name inside a single process, as two app copies would.</summary>
+public sealed class SingleInstanceTests : IDisposable
+{
+    private readonly string _name = $"qmk-toolbox-test-{Guid.NewGuid():N}";
+    private readonly SingleInstance _first;
+
+    public SingleInstanceTests()
+    {
+        _first = SingleInstance.TryAcquire(_name) ?? throw new InvalidOperationException("Name already claimed.");
+    }
+
+    public void Dispose() => _first.Dispose();
+
+    [Fact]
+    public void TryAcquire_WhileAnotherCopyHoldsTheName_IsRefused() =>
+        Assert.Null(SingleInstance.TryAcquire(_name));
+
+    [Fact]
+    public async Task Forward_DeliversThePathToTheListeningCopyAsync()
+    {
+        var received = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _first.Listen(received.SetResult);
+
+        Assert.True(SingleInstance.Forward(_name, "/fw/second-launch.hex"));
+
+        Assert.Equal("/fw/second-launch.hex", await received.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public void Forward_WhenNoCopyAnswers_ReportsFailure() =>
+        Assert.False(SingleInstance.Forward(_name, ""));
+}

@@ -109,6 +109,19 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Construction_WithUnsupportedFile_ShowsErrorAndLeavesPathEmpty()
+    {
+        MainWindowViewModel vm = NewVm("/docs/notes.txt");
+
+        Assert.Contains("notes.txt", vm.ErrorMessage);
+        Assert.Equal("", _session.FirmwarePath);
+
+        vm.DismissErrorCommand.Execute(null);
+
+        Assert.Null(vm.ErrorMessage);
+    }
+
+    [Fact]
     public async Task OpenFile_PickedFile_SelectsFirmwareAsync()
     {
         _windowService.PickFirmwareFileAsync().Returns("/fw/picked.hex");

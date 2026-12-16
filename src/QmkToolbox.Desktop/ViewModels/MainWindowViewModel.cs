@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using QmkToolbox.Core.Bootloader;
 using QmkToolbox.Core.Models;
 using QmkToolbox.Core.Services;
+using QmkToolbox.Desktop.Models;
 using QmkToolbox.Desktop.Services;
 
 namespace QmkToolbox.Desktop.ViewModels;
@@ -22,6 +23,8 @@ public partial class MainWindowViewModel : LogViewModelBase
     [ObservableProperty] private string _confirmTitle = "";
     [ObservableProperty] private string _confirmMessage = "";
     private TaskCompletionSource<bool>? _confirmTcs;
+
+    [ObservableProperty] private string? _errorMessage;
 
     public bool IsWindows { get; }
     public bool IsLinux { get; }
@@ -60,8 +63,22 @@ public partial class MainWindowViewModel : LogViewModelBase
         LogStartupBanner();
 
         if (!string.IsNullOrEmpty(filePath))
-            Session.SetFirmwarePath(filePath);
+            OpenFirmware(filePath);
     }
+
+    /// <summary>Loads a firmware file handed over by the shell; any other file type raises the error bar instead.</summary>
+    public void OpenFirmware(string path)
+    {
+        if (FirmwareFiles.IsFirmwareFile(path))
+        {
+            Session.SetFirmwarePath(path);
+            return;
+        }
+        ErrorMessage = $"QMK Toolbox doesn't support this kind of file: {Path.GetFileName(path)}";
+    }
+
+    [RelayCommand]
+    private void DismissError() => ErrorMessage = null;
 
     partial void OnThemeVariantChanged(string value)
     {

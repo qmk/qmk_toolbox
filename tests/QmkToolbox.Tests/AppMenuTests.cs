@@ -186,4 +186,17 @@ public sealed class AppMenuTests : IDisposable
 
         Assert.Equal(expected, Find(menu, "Open...").Gesture!.KeyModifiers);
     }
+
+    [Theory]
+    [InlineData("Flash", Key.F)]
+    [InlineData("Exit DFU", Key.X)]
+    [InlineData("Clear EEPROM", Key.E)]
+    [InlineData("Set Left Hand", Key.Left)]
+    [InlineData("Set Right Hand", Key.Right)]
+    public void ToolsAccelerators_MatchWhatTheWindowActuallyBinds(string header, Key key)
+    {
+        NativeMenu menu = AppMenu.Build(NewVm(isWindows: true, isLinux: false));
+
+        Assert.Equal(new KeyGesture(key, KeyModifiers.Control | KeyModifiers.Shift), Find(menu, header).Gesture);
+    }
 }

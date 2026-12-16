@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using QmkToolbox.Desktop.Services;
 using QmkToolbox.Desktop.ViewModels;
 
@@ -16,6 +17,15 @@ internal static class MainWindowHost
     {
         WindowPlacementHost.Track(window, vm.Settings);
         window.Opened += (_, _) => OnOpened(window, vm, windowService);
+
+        if (vm.IsWindows)
+        {
+            window.KeyBindings.Add(new KeyBinding
+            {
+                Gesture = new KeyGesture(Key.N, KeyModifiers.Control),
+                Command = vm.InstallDriversCommand
+            });
+        }
 
         window.Closing += (_, e) =>
         {

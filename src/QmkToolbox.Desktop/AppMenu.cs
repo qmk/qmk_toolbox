@@ -40,9 +40,9 @@ public static class AppMenu
 
         var eepromMenu = new NativeMenu
         {
-            new NativeMenuItem("Clear EEPROM") { Command = vm.Session.ClearEepromCommand },
-            new NativeMenuItem("Set Left Hand") { Command = vm.Session.SetLeftHandCommand },
-            new NativeMenuItem("Set Right Hand") { Command = vm.Session.SetRightHandCommand }
+            new NativeMenuItem("Clear EEPROM") { Command = vm.Session.ClearEepromCommand, Gesture = new KeyGesture(Key.E, accelerator | KeyModifiers.Shift) },
+            new NativeMenuItem("Set Left Hand") { Command = vm.Session.SetLeftHandCommand, Gesture = new KeyGesture(Key.Left, accelerator | KeyModifiers.Shift) },
+            new NativeMenuItem("Set Right Hand") { Command = vm.Session.SetRightHandCommand, Gesture = new KeyGesture(Key.Right, accelerator | KeyModifiers.Shift) }
         };
 
         var themeMenu = new NativeMenu
@@ -54,8 +54,8 @@ public static class AppMenu
 
         var toolsMenu = new NativeMenu
         {
-            new NativeMenuItem("Flash") { Command = vm.Session.FlashCommand },
-            new NativeMenuItem("Exit DFU") { Command = vm.Session.ResetCommand },
+            new NativeMenuItem("Flash") { Command = vm.Session.FlashCommand, Gesture = new KeyGesture(Key.F, accelerator | KeyModifiers.Shift) },
+            new NativeMenuItem("Exit DFU") { Command = vm.Session.ResetCommand, Gesture = new KeyGesture(Key.X, accelerator | KeyModifiers.Shift) },
             new NativeMenuItem("EEPROM") { Menu = eepromMenu },
             new NativeMenuItemSeparator(),
             CheckBox("Auto-Flash", vm.ToggleAutoFlashCommand, vm.Session,
@@ -68,7 +68,7 @@ public static class AppMenu
             new NativeMenuItemSeparator(),
         };
         if (vm.IsWindows)
-            toolsMenu.Add(new NativeMenuItem("Install Drivers...") { Command = vm.InstallDriversCommand });
+            toolsMenu.Add(new NativeMenuItem("Install Drivers...") { Command = vm.InstallDriversCommand, Gesture = new KeyGesture(Key.N, accelerator) });
         if (vm.IsLinux)
             toolsMenu.Add(new NativeMenuItem("Install udev Rules") { Command = vm.InstallUdevRulesCommand });
         toolsMenu.Add(new NativeMenuItem("Clear Resources") { Command = vm.Session.ClearResourcesCommand });

@@ -13,6 +13,11 @@
 
     <Window.KeyBindings>
         <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenFileCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+F" Command="{Binding Session.FlashCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+X" Command="{Binding Session.ResetCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding Session.ClearEepromCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+Left" Command="{Binding Session.SetLeftHandCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+Right" Command="{Binding Session.SetRightHandCommand}" />
     </Window.KeyBindings>
 
     <DockPanel>
@@ -26,12 +31,12 @@
                 <MenuItem Header="E_xit" Command="{Binding ExitCommand}" />
             </MenuItem>
             <MenuItem Header="_Tools">
-                <MenuItem Header="_Flash" Command="{Binding Session.FlashCommand}" />
-                <MenuItem Header="E_xit DFU" Command="{Binding Session.ResetCommand}" />
+                <MenuItem Header="_Flash" Command="{Binding Session.FlashCommand}" InputGesture="Ctrl+Shift+F" />
+                <MenuItem Header="E_xit DFU" Command="{Binding Session.ResetCommand}" InputGesture="Ctrl+Shift+X" />
                 <MenuItem Header="_EEPROM">
-                    <MenuItem Header="_Clear" Command="{Binding Session.ClearEepromCommand}" />
-                    <MenuItem Header="Set _Left Hand" Command="{Binding Session.SetLeftHandCommand}" />
-                    <MenuItem Header="Set _Right Hand" Command="{Binding Session.SetRightHandCommand}" />
+                    <MenuItem Header="_Clear" Command="{Binding Session.ClearEepromCommand}" InputGesture="Ctrl+Shift+E" />
+                    <MenuItem Header="Set _Left Hand" Command="{Binding Session.SetLeftHandCommand}" InputGesture="Ctrl+Shift+Left" />
+                    <MenuItem Header="Set _Right Hand" Command="{Binding Session.SetRightHandCommand}" InputGesture="Ctrl+Shift+Right" />
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="_Auto-Flash" Command="{Binding ToggleAutoFlashCommand}" IsChecked="{Binding Session.AutoFlashEnabled}">
@@ -48,7 +53,7 @@
                 <MenuItem Header="_Key Tester" Command="{Binding OpenKeyTesterCommand}" />
                 <MenuItem Header="_HID Console" Command="{Binding OpenHidConsoleCommand}" />
                 <Separator />
-                <MenuItem Header="_Install Drivers..." Command="{Binding InstallDriversCommand}" IsVisible="{Binding IsWindows}" />
+                <MenuItem Header="_Install Drivers..." Command="{Binding InstallDriversCommand}" InputGesture="Ctrl+N" IsVisible="{Binding IsWindows}" />
                 <MenuItem Header="Install _udev Rules" Command="{Binding InstallUdevRulesCommand}" IsVisible="{Binding IsLinux}" />
                 <MenuItem Header="C_lear Resources" Command="{Binding Session.ClearResourcesCommand}" />
                 <Separator />
@@ -163,6 +168,22 @@
                 <StackPanel VerticalAlignment="Center" Spacing="3">
                     <TextBlock Text="{Binding ConfirmTitle}" FontWeight="Bold" Foreground="#FBBF24" />
                     <TextBlock Text="{Binding ConfirmMessage}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Error toast bar -->
+        <Border DockPanel.Dock="Top"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                BorderBrush="#F87171"
+                BorderThickness="5,0,0,0"
+                Background="#40EF4444"
+                Padding="12,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="OK" Command="{Binding DismissErrorCommand}" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center" Spacing="3">
+                    <TextBlock Text="File Type Error" FontWeight="Bold" Foreground="#F87171" />
+                    <TextBlock Text="{Binding ErrorMessage}" />
                 </StackPanel>
             </DockPanel>
         </Border>
