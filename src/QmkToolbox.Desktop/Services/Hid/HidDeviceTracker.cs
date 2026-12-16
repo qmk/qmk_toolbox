@@ -96,7 +96,9 @@ public sealed class HidDeviceTracker(IHidProbe probe) : IHidListener
         _cts?.Cancel();
         try
         {
+#pragma warning disable VSTHRD002 // the timeout bounds the wait, so a blocked poll cannot hang Dispose
             _pollTask?.Wait(TimeSpan.FromSeconds(2));
+#pragma warning restore VSTHRD002
         }
         catch (AggregateException)
         {

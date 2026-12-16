@@ -37,5 +37,5 @@ public abstract partial class LogViewModelBase(
     private void Clear() => Buffer.Clear();
 
     [RelayCommand]
-    private async Task CopyAllAsync() => await setClipboardText(TerminalProjection.ToText(Buffer));
+    private Task CopyAllAsync() => setClipboardText(TerminalProjection.ToText(Buffer));
 }

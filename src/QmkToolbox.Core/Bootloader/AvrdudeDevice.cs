@@ -33,15 +33,15 @@ internal abstract class AvrdudeDevice : BootloaderDevice
         await RunToolAsync("avrdude", ["-p", mcu, "-c", _programmer, "-U", $"{target}:w:{file}:i", .. port]);
     }
 
-    public override async Task FlashAsync(string mcu, string file)
+    public override Task FlashAsync(string mcu, string file)
     {
         ValidateFileExtension(file, ".hex");
-        await RunAsync(mcu, "flash", file);
+        return RunAsync(mcu, "flash", file);
     }
 
-    public override async Task FlashEepromAsync(string mcu, string file)
+    public override Task FlashEepromAsync(string mcu, string file)
     {
         ValidateFileExtension(file, ".eep", ".hex");
-        await RunAsync(mcu, "eeprom", file);
+        return RunAsync(mcu, "eeprom", file);
     }
 }

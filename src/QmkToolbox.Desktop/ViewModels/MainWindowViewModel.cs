@@ -179,8 +179,8 @@ public partial class MainWindowViewModel : LogViewModelBase
     private void InstallDrivers() => WindowsDriversInstaller.Install(_toolProvider, LogError);
 
     [RelayCommand]
-    private async Task InstallUdevRulesAsync() =>
-        await LinuxUdevInstaller.InstallAsync(
+    private Task InstallUdevRulesAsync() =>
+        LinuxUdevInstaller.InstallAsync(
             _toolProvider, (msg, type) => Invoke(() => Log(msg, type)));
 
     [RelayCommand]

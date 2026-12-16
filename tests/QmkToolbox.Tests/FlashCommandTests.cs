@@ -360,7 +360,7 @@ public class FlashCommandTests
         // firmware overwrites are the same file.
         string mountDir = MarkerVolumeDir("FLASH.BIN");
         string src = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.bin");
-        File.WriteAllBytes(src, [0x01, 0x02, 0x03]);
+        await File.WriteAllBytesAsync(src, [0x01, 0x02, 0x03]);
 
         try
         {
@@ -390,7 +390,7 @@ public class FlashCommandTests
     {
         string mountDir = MarkerVolumeDir("FLASH.BIN");
         string src = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.bin");
-        File.WriteAllBytes(src, [0x01, 0x02, 0x03]);
+        await File.WriteAllBytesAsync(src, [0x01, 0x02, 0x03]);
 
         try
         {
@@ -447,7 +447,7 @@ public class FlashCommandTests
     {
         string mountDir = MarkerVolumeDir("INFO_UF2.TXT");
         string src = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.uf2");
-        File.WriteAllBytes(src, [0x55, 0x46, 0x32, 0x0A]);
+        await File.WriteAllBytesAsync(src, [0x55, 0x46, 0x32, 0x0A]);
 
         try
         {
@@ -504,7 +504,7 @@ public class FlashCommandTests
         string plainVolume = Directory.CreateTempSubdirectory("volume-").FullName;
         string markerVolume = MarkerVolumeDir("INFO_UF2.TXT");
         string src = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.uf2");
-        File.WriteAllBytes(src, [0x55, 0x46, 0x32, 0x0A]);
+        await File.WriteAllBytesAsync(src, [0x55, 0x46, 0x32, 0x0A]);
 
         try
         {
@@ -558,7 +558,7 @@ public class FlashCommandTests
     {
         string markerVolume = MarkerVolumeDir("INFO_UF2.TXT");
         string src = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.uf2");
-        File.WriteAllBytes(src, [0x55, 0x46, 0x32, 0x0A]);
+        await File.WriteAllBytesAsync(src, [0x55, 0x46, 0x32, 0x0A]);
 
         try
         {
