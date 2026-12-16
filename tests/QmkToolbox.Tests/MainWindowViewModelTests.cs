@@ -109,6 +109,14 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Construction_WithRelativeFilePathArgument_SelectsItsFullPath()
+    {
+        NewVm("from-cli.hex");
+
+        Assert.Equal(Path.Combine(Environment.CurrentDirectory, "from-cli.hex"), _session.FirmwarePath);
+    }
+
+    [Fact]
     public void Construction_WithUnsupportedFile_ShowsErrorAndLeavesPathEmpty()
     {
         MainWindowViewModel vm = NewVm("/docs/notes.txt");

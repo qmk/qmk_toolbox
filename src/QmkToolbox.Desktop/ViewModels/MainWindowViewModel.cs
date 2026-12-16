@@ -66,7 +66,7 @@ public partial class MainWindowViewModel : LogViewModelBase
         if (FirmwareFiles.IsFirmwareFile(path))
         {
             ErrorMessage = null;
-            Session.SetFirmwarePath(path);
+            Session.SetFirmwarePath(Path.GetFullPath(path));
             return;
         }
         ErrorMessage = $"QMK Toolbox doesn't support this kind of file: {Path.GetFileName(path)}";
