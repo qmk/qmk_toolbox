@@ -26,5 +26,6 @@ mkdir -p "${ARTIFACTS_DIR}"
 [ -f "${REPO_ROOT}/publish-linux-arm64/qmk_toolbox" ] && cp "${REPO_ROOT}/publish-linux-arm64/qmk_toolbox"  "${ARTIFACTS_DIR}/qmk_toolbox-linux-arm64"
 [ -f "${REPO_ROOT}/publish-win-x64/qmk_toolbox.exe" ] && cp "${REPO_ROOT}/publish-win-x64/qmk_toolbox.exe"  "${ARTIFACTS_DIR}/qmk_toolbox.exe"
 
-# `|| true` so a partial build (no Windows publish) still exits 0.
-[ -f "${REPO_ROOT}/publish-win-x64/qmk_toolbox.exe" ] && "${REPO_ROOT}/scripts/make-win-installer.sh" || true
+if [ -f "${REPO_ROOT}/publish-win-x64/qmk_toolbox.exe" ]; then
+    "${REPO_ROOT}/scripts/make-win-installer.sh"
+fi
