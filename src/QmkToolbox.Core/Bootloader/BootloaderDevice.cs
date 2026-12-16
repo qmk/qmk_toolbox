@@ -89,8 +89,12 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
         PollAsync(() => Services.UsbResolver.FindMarkerVolume(Device, markerFile), Services.PollDelayMs);
 
     /// <summary>
-    /// Returns <paramref name="comPort"/> if non-null, or throws <see cref="ComPortNotFoundException"/>.
+    /// Waits for port resolution and returns the port, or throws
+    /// <see cref="ComPortNotFoundException"/> when the device never produced one.
     /// </summary>
-    protected string RequireComPort(string? comPort) =>
-        comPort ?? throw new ComPortNotFoundException(Name);
+    protected async Task<string> RequireComPortAsync()
+    {
+        string? comPort = ComPortTask is { } task ? await task.ConfigureAwait(false) : null;
+        return comPort ?? throw new ComPortNotFoundException(Name);
+    }
 }

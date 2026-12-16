@@ -29,7 +29,7 @@ internal abstract class AvrdudeDevice : BootloaderDevice
     private async Task RunAsync(string mcu, string target, string file)
     {
         // ArgumentList passes the whole -U value ("flash:w:/path/to/file:i") as one argument, so it needs no manual quoting.
-        string[] port = ComPortTask == null ? [] : ["-P", RequireComPort(await ComPortTask.ConfigureAwait(false))];
+        string[] port = ComPortTask == null ? [] : ["-P", await RequireComPortAsync().ConfigureAwait(false)];
         await RunToolAsync("avrdude", ["-p", mcu, "-c", _programmer, "-U", $"{target}:w:{file}:i", .. port]);
     }
 

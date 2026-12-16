@@ -18,13 +18,13 @@ internal sealed class AtmelSamBaDevice : BootloaderDevice
     public override async Task FlashAsync(string mcu, string file)
     {
         ValidateFileExtension(file, ".bin");
-        string port = RequireComPort(ComPortTask is { } t ? await t.ConfigureAwait(false) : null);
+        string port = await RequireComPortAsync().ConfigureAwait(false);
         await RunToolAsync("mdloader", "-p", port, "-D", file, "--restart");
     }
 
     public override async Task ResetAsync(string mcu)
     {
-        string port = RequireComPort(ComPortTask is { } t ? await t.ConfigureAwait(false) : null);
+        string port = await RequireComPortAsync().ConfigureAwait(false);
         await RunToolAsync("mdloader", "-p", port, "--restart");
     }
 }

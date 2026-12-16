@@ -22,26 +22,39 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
 
 # The csproj is the source of truth for the current version
-CSPROJ="${REPO_ROOT}/src/QmkToolbox.Desktop/QmkToolbox.Desktop.csproj"
-OLD="$(grep '<Version>' "${CSPROJ}" | sed 's/.*<Version>\([^<]*\)<.*/\1/')"
+CSPROJ="src/QmkToolbox.Desktop/QmkToolbox.Desktop.csproj"
+OLD="$(grep '<Version>' "${REPO_ROOT}/${CSPROJ}" | sed 's/.*<Version>\([^<]*\)<.*/\1/')"
 
 if [[ "${OLD}" == "${NEW}" ]]; then
     echo "Already at version ${NEW}, nothing to do."
     exit 0
 fi
 
+# Paths are repo-relative so the same value both edits and reports the file. The plist
+# carries the version twice, in CFBundleShortVersionString and CFBundleVersion.
+FILES=("${CSPROJ}"
+       "resources/macos-app-support/Info.plist"
+       "resources/windows-installer/qmk_toolbox_install.iss")
+FROM=("<Version>${OLD}</Version>"
+      "<string>${OLD}</string>"
+      "#define MyAppVersion   \"${OLD}\"")
+COUNT=(1 2 1)
+
 echo "Updating version: ${OLD} -> ${NEW}"
 
-sed -i "s|<Version>${OLD}</Version>|<Version>${NEW}</Version>|" \
-    "${CSPROJ}"
+# Verify every file before touching any, so a file that has drifted off the current
+# version aborts the run intact rather than leaving the tree half-bumped.
+for i in "${!FILES[@]}"; do
+    found="$(grep -c -F -- "${FROM[$i]}" "${REPO_ROOT}/${FILES[$i]}" || true)"
+    if [[ "${found}" -ne "${COUNT[$i]}" ]]; then
+        echo "Error: ${FILES[$i]} has ${found} occurrence(s) of version ${OLD}, expected ${COUNT[$i]}. Nothing was changed." >&2
+        exit 1
+    fi
+done
 
-sed -i "s|<string>${OLD}</string>|<string>${NEW}</string>|g" \
-    "${REPO_ROOT}/resources/macos-app-support/Info.plist"
-
-sed -i "s|#define MyAppVersion   \"${OLD}\"|#define MyAppVersion   \"${NEW}\"|" \
-    "${REPO_ROOT}/resources/windows-installer/qmk_toolbox_install.iss"
+for i in "${!FILES[@]}"; do
+    sed -i "s|${FROM[$i]}|${FROM[$i]//"${OLD}"/"${NEW}"}|g" "${REPO_ROOT}/${FILES[$i]}"
+done
 
 echo "Done. Files updated:"
-echo "  src/QmkToolbox.Desktop/QmkToolbox.Desktop.csproj"
-echo "  resources/macos-app-support/Info.plist"
-echo "  resources/windows-installer/qmk_toolbox_install.iss"
+printf '  %s\n' "${FILES[@]}"
