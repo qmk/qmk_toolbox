@@ -9,7 +9,7 @@
 #   - Builds the Windows installer         (make-win-installer.sh)
 #
 # Usage:  ./scripts/make-release-artifacts.sh
-# Deps:   Docker (ghcr.io/tzarc/qmk_toolchains:builder, amake/innosetup)
+# Deps:   Docker (ghcr.io/tzarc/qmk_toolchains:builder, amake/innosetup:64bit-bullseye)
 set -eEuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

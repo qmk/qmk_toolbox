@@ -5,7 +5,7 @@
 # Output: artifacts/qmk_toolbox_install.exe
 #
 # Usage:  ./scripts/make-win-installer.sh
-# Deps:   Docker (pulls amake/innosetup on first run)
+# Deps:   Docker (pulls amake/innosetup:64bit-bullseye on first run)
 
 set -eEuo pipefail
 
@@ -34,7 +34,7 @@ trap 'docker rm -f "${CONTAINER_NAME}" 2>/dev/null || true' EXIT
 docker run --name "${CONTAINER_NAME}" \
     -v "${REPO_ROOT}:/work:ro" \
     --entrypoint /bin/sh \
-    amake/innosetup \
+    amake/innosetup:64bit-bullseye \
     -c 'mkdir -p /home/xclient/output && \
         iscc "resources/windows-installer/qmk_toolbox_install.iss" \
         "/DSourceDir=Z:/work/publish-win-x64" \
