@@ -6,9 +6,9 @@
 
 QMK Toolbox packages the QMK flashing tools into one app. It detects a keyboard when it enters its bootloader, and with Auto-Flash enabled it writes the selected firmware immediately.
 
-|Windows|macOS|Linux|
-|-------|-----|-----|
-|[![Windows](https://i.imgur.com/jHaX9bV.png)](https://i.imgur.com/jHaX9bV.png)|[![macOS](https://i.imgur.com/8hZEfDD.png)](https://i.imgur.com/8hZEfDD.png)|![Linux](https://i.imgur.com/8hZEfDD.png)|
+|Dark|Light|
+|-------|-----|
+|[![Dark](.github/ui-dark.png)](.github/ui-dark.png)|[![Light](.github/ui-light.png)](.github/ui-light.png)|
 
 ## Flashing
 
@@ -41,9 +41,9 @@ The Toolbox also reads HID messages on usage page `0xFF31` and usage `0x0074`, t
 
 With `CONSOLE_ENABLE = yes` in your keyboard's `rules.mk`, `xprintf()` prints to that console:
 
-![Hello world from Console](https://i.imgur.com/bY8l233.png)
+![Hello world from Console](.github/ui-console.png)
 
-See the [QMK Docs](https://docs.qmk.fm/#/newbs_testing_debugging?id=debugging) for more information.
+See the [QMK Docs](https://docs.qmk.fm/newbs_testing_debugging#debugging) for more information.
 
 ## Installation
 
@@ -57,7 +57,7 @@ See the [QMK Docs](https://docs.qmk.fm/#/newbs_testing_debugging?id=debugging) f
 
 On Windows, QMK Toolbox offers to install the bootloader drivers the first time it runs.
 
-If flashing fails with "Device not found", use [Zadig](https://docs.qmk.fm/#/driver_installation_zadig) to assign the correct driver to the device.
+If flashing fails with "Device not found", use [Zadig](https://docs.qmk.fm/driver_installation_zadig) to assign the correct driver to the device.
 
 On Linux, QMK Toolbox offers to install udev rules the first time it runs. The rules grant unprivileged access to QMK-supported bootloaders and HID devices. You can install them later from the Tools menu.
 
