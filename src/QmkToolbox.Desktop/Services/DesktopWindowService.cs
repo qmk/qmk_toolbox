@@ -15,7 +15,8 @@ public sealed class DesktopWindowService(
 
     /// <summary>
     /// Binds the service to its owner window. The service is constructed before any window
-    /// exists, and every other member throws until this is called.
+    /// exists; every window-facing member runs from UI inside the owner window, so none can
+    /// run before attachment.
     /// </summary>
     public void AttachWindow(Window owner)
     {

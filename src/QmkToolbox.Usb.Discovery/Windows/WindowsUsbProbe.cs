@@ -54,7 +54,6 @@ internal sealed class WindowsUsbProbe : IUsbProbe
         _messageThread.Start();
         _hwndReady.Wait();
 
-        // A failed setup leaves USB detection dead for the whole session.
         if (_hwnd == IntPtr.Zero)
             throw new InvalidOperationException($"USB notification window creation failed (Win32 error {_windowError}).");
         if (_notifyHandle == IntPtr.Zero)

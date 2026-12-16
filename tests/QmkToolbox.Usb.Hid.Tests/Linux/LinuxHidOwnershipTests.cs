@@ -6,7 +6,7 @@ namespace QmkToolbox.Usb.Hid.Tests.Linux;
 /// <summary>
 /// Exercises the sysfs ancestry check against a temp tree shaped like real sysfs: class
 /// entries are relative symlinks to hidraw nodes nested under their USB device directory.
-/// The load-bearing case is a second identical device, which must not own the node.
+/// The case that matters most is a second identical device, which must not own the node.
 /// </summary>
 public sealed class LinuxHidOwnershipTests : IDisposable
 {

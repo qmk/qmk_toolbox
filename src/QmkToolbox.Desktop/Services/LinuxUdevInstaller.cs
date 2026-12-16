@@ -73,9 +73,6 @@ public static class LinuxUdevInstaller
         }
     }
 
-    /// <summary>
-    /// Builds the privileged install script run under <c>pkexec /bin/sh</c>.
-    /// </summary>
     internal static string BuildInstallScript(string qmkIdSrc, string rulesSrc)
     {
         // Paths are single-quoted because '$', '`' or '"' in a path would break double-quoted

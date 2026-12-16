@@ -125,6 +125,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     public void OpenFirmware_WithSupportedFileAfterARejectedOne_ClearsTheError()
     {
         MainWindowViewModel vm = NewVm("/docs/notes.txt");
+        Assert.NotNull(vm.ErrorMessage);
 
         vm.OpenFirmware("/fw/board.hex");
 

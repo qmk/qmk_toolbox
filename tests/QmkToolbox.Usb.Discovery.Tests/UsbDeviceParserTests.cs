@@ -7,12 +7,12 @@ public class UsbDeviceParserTests
     // ── TryParseUsbId ──────────────────────────────────────────────────────────
 
     [Theory]
-    [InlineData("0x0483", 0x0483)] // Linux: "0x"-prefixed hex, lower case prefix
-    [InlineData("0X0483", 0x0483)] // Linux: "0X"-prefixed hex, upper case prefix
-    [InlineData("0xFFFF", 0xFFFF)] // max value with prefix
-    [InlineData("0483", 0x0483)]   // Windows/Linux: bare 4-digit hex
-    [InlineData("DF11", 0xDF11)]   // Windows/Linux: bare hex with letters
-    [InlineData("FFFF", 0xFFFF)]   // Windows/Linux: max bare hex
+    [InlineData("0x0483", 0x0483)]
+    [InlineData("0X0483", 0x0483)]
+    [InlineData("0xFFFF", 0xFFFF)]
+    [InlineData("0483", 0x0483)]
+    [InlineData("DF11", 0xDF11)]
+    [InlineData("FFFF", 0xFFFF)]
     public void TryParseUsbId_ParsesHex(string input, ushort expected)
     {
         bool ok = UsbDeviceParser.TryParseUsbId(input, out ushort value);
@@ -27,9 +27,9 @@ public class UsbDeviceParserTests
         Assert.False(UsbDeviceParser.TryParseUsbId(input, out _));
 
     [Theory]
-    [InlineData("ZZZZ")]   // not valid hex
-    [InlineData("0xGGGG")] // invalid after 0x prefix
-    [InlineData("10000")]  // overflows ushort (hex): 65536
+    [InlineData("ZZZZ")]
+    [InlineData("0xGGGG")]
+    [InlineData("10000")] // 65536 overflows ushort
     public void TryParseUsbId_Invalid_ReturnsFalse(string input) =>
         Assert.False(UsbDeviceParser.TryParseUsbId(input, out _));
 
@@ -77,7 +77,7 @@ public class UsbDeviceParserTests
     [Theory]
     [InlineData("")]
     [InlineData("not a usb path")]
-    [InlineData(@"ACPI\ACPI0005\2&1ABC&0")] // no VID_/PID_ pattern at all
+    [InlineData(@"ACPI\ACPI0005\2&1ABC&0")]
     public void TryParseHwId_NoMatch_ReturnsFalse(string input) =>
         Assert.False(UsbDeviceParser.TryParseHwId(input, out _, out _, out _));
 
@@ -111,7 +111,7 @@ public class UsbDeviceParserTests
     // ── TryParseBcdDevice ──────────────────────────────────────────────────────
 
     [Theory]
-    [InlineData("0936\n", 0x0936)] // sysfs value with trailing newline
+    [InlineData("0936\n", 0x0936)]
     [InlineData("0200", 0x0200)]
     [InlineData("FFFF", 0xFFFF)]
     public void TryParseBcdDevice_SysfsValue_ParsesHex(string input, int expected)

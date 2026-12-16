@@ -85,7 +85,6 @@ public partial class FlashSession : ObservableObject
 
     partial void OnSelectedMcuChanged(string value) => OnPropertyChanged(nameof(SelectedMcuPair));
 
-    /// <summary>Applies the flash-related settings and loads the MCU list.</summary>
     public void LoadFrom(AppSettings settings)
     {
         FirmwarePath = settings.FirmwareFilePath;

@@ -4,7 +4,7 @@ namespace QmkToolbox.Usb.Discovery.Tests;
 
 /// <summary>
 /// Drives <see cref="UsbDeviceTracker"/> through the <see cref="IUsbProbe"/> seam: a fake probe
-/// raises raw arrivals/removals and serves the startup sweep. The load-bearing assertions are
+/// raises raw arrivals/removals and serves the startup sweep. The assertions that matter most are
 /// the identity invariant (removal delivers the arrival instance) and the sweep/dedup behaviour.
 /// </summary>
 public sealed class UsbDeviceTrackerTests : IDisposable

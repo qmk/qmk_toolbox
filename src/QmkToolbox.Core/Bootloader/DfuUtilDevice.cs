@@ -27,7 +27,8 @@ internal sealed class DfuUtilDevice : BootloaderDevice
         return RunToolAsync("dfu-util", args);
     }
 
-    // The orchestrator calls this only when IsResettable, so ResetSuffix is non-null here.
+    // The orchestrator calls this only when IsResettable; a null suffix would degrade to a
+    // plain dfu-util invocation.
     public override Task ResetAsync(string mcu)
     {
         string[] args = ["-a", _family.AltSetting.ToString(CultureInfo.InvariantCulture), "-d", DeviceId, .. _family.ResetSuffix ?? []];

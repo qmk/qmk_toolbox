@@ -43,6 +43,29 @@ public sealed class SingleInstanceTests : IDisposable
     }
 
     [Fact]
+    public async Task Forward_FromSeveralCopiesAtOnce_DeliversEveryPathAsync()
+    {
+        string[] paths = [.. Enumerable.Range(0, 8).Select(i => $"/fw/burst-{i}.hex")];
+        var received = new List<string>();
+        var all = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _first.Listen(path =>
+        {
+            lock (received)
+            {
+                received.Add(path);
+                if (received.Count == paths.Length)
+                    all.SetResult();
+            }
+        });
+
+        bool[] sent = await Task.WhenAll(paths.Select(p => Task.Run(() => SingleInstance.Forward(_name, p))));
+
+        Assert.All(sent, Assert.True);
+        await all.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(paths.Order(), received.Order());
+    }
+
+    [Fact]
     public void Forward_WhenNoCopyHoldsTheName_ReportsFailure() =>
         Assert.False(SingleInstance.Forward(_name + "-unclaimed", ""));
 }

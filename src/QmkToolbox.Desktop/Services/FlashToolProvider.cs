@@ -4,10 +4,6 @@ using QmkToolbox.Core.Services;
 
 namespace QmkToolbox.Desktop.Services;
 
-/// <summary>
-/// Extracts bundled tool binaries and data files to a local app-data folder and
-/// resolves platform-appropriate tool paths.
-/// </summary>
 public class FlashToolProvider(string? resourceFolder = null, Assembly? resourceAssembly = null) : IFlashToolProvider
 {
     private const string ResourcePrefix = "QmkToolbox.Desktop.Resources";
@@ -28,12 +24,6 @@ public class FlashToolProvider(string? resourceFolder = null, Assembly? resource
 
     public string GetDataFilePath(string fileName) => Path.Combine(GetResourceFolder(), fileName);
 
-    /// <summary>
-    /// Creates the resource folder if it is absent and extracts any bundled resource that is
-    /// missing. When an installed manifest's COMMIT_DATE differs from its embedded copy, wipes
-    /// the folder first so everything is re-extracted. Extraction skips files that already
-    /// exist, so the common path is cheap.
-    /// </summary>
     public void EnsureResourceFolder()
     {
         if (!IsUpToDate(GetResourceFolder()))
@@ -47,9 +37,6 @@ public class FlashToolProvider(string? resourceFolder = null, Assembly? resource
         ExtractAllResources();
     }
 
-    /// <summary>
-    /// One line describing the bundled flash utils, hidapi, and (on Linux) udev rule versions.
-    /// </summary>
     public string DescribeVersions()
     {
         try

@@ -17,11 +17,6 @@ public static class FlashService
     /// <param name="args">Individual command-line arguments. Each element is passed as a
     /// discrete argument, so paths with spaces or special characters need no manual
     /// quoting.</param>
-    /// <param name="toolProvider">Resolves tool paths and working directory.</param>
-    /// <param name="output">Optional callback for stdout/stderr chunks.</param>
-    /// <param name="runner">Process launcher; defaults to <see cref="SystemProcessRunner"/>.</param>
-    /// <param name="timeProvider">Clock for the timeout; defaults to
-    /// <see cref="TimeProvider.System"/>.</param>
     /// <param name="cancellationToken">Kills the tool early when signalled; the call then
     /// returns -1, as it does for any other failure.</param>
     public static async Task<int> RunToolAsync(

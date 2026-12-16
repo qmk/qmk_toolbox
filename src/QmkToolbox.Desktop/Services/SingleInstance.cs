@@ -29,11 +29,12 @@ internal sealed class SingleInstance : IDisposable
     /// </summary>
     public static SingleInstance? TryAcquire(string name)
     {
+        Mutex? mutex = null;
         try
         {
             // An unprefixed name is scoped to the terminal session on Unix, so copies started from
             // two terminals would not see each other.
-            var mutex = new Mutex(false, $@"Global\{name}", out bool createdNew);
+            mutex = new Mutex(false, $@"Global\{name}", out bool createdNew);
             if (!createdNew)
             {
                 mutex.Dispose();
@@ -47,13 +48,15 @@ internal sealed class SingleInstance : IDisposable
                 File.Delete(instance._pipeName);
             // Accepting starts here, before the UI exists, so a copy launched a moment later
             // finds a listener instead of timing out and opening a second window.
-            _ = Task.Run(() => instance.AcceptAsync(instance._stop.Token));
+            CancellationToken stop = instance._stop.Token;
+            _ = Task.Run(() => instance.AcceptAsync(stop));
             return instance;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
         {
             // The name or socket path belongs to another user. Running without the
             // single-instance guarantee beats not starting.
+            mutex?.Dispose();
             return null;
         }
     }
@@ -97,39 +100,53 @@ internal sealed class SingleInstance : IDisposable
 
     private async Task AcceptAsync(CancellationToken stop)
     {
-        while (!stop.IsCancellationRequested)
+        NamedPipeServerStream? listening = CreateServer();
+        while (listening != null)
         {
-            NamedPipeServerStream server;
+            NamedPipeServerStream connected = listening;
             try
             {
-                server = new NamedPipeServerStream(
-                    _pipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte,
-                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SocketException)
-            {
-                // The endpoint is taken; retrying would spin. Later copies time out and open
-                // their own window.
-                return;
-            }
+                await connected.WaitForConnectionAsync(stop);
+                // Closing the only server instance closes the endpoint and drops every copy
+                // queued behind this one, so the next instance must exist first.
+                listening = CreateServer();
 
-            try
-            {
-                await using (server)
-                {
-                    await server.WaitForConnectionAsync(stop);
-                    using var reader = new StreamReader(server);
-                    _activations.Writer.TryWrite(await reader.ReadToEndAsync(stop));
-                }
+                using var readLimit = CancellationTokenSource.CreateLinkedTokenSource(stop);
+                readLimit.CancelAfter(TimeSpan.FromSeconds(5));
+                using var reader = new StreamReader(connected);
+                _activations.Writer.TryWrite(await reader.ReadToEndAsync(readLimit.Token));
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {
+                if (listening != connected)
+                    listening?.Dispose();
                 return;
             }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
             {
-                // A client that dropped mid-send costs only that one activation.
+                // A client that dropped, stalled or was refused costs only its own activation.
+                if (listening == connected)
+                    listening = CreateServer();
             }
+            finally
+            {
+                await connected.DisposeAsync();
+            }
+        }
+    }
+
+    private NamedPipeServerStream? CreateServer()
+    {
+        try
+        {
+            return new NamedPipeServerStream(
+                _pipeName, PipeDirection.In, NamedPipeServerStream.MaxAllowedServerInstances,
+                PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SocketException)
+        {
+            // The endpoint is taken; later copies time out and open their own window.
+            return null;
         }
     }
 

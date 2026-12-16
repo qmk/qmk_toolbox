@@ -5,7 +5,7 @@ namespace QmkToolbox.Usb.Discovery.Tests.Linux;
 /// <summary>
 /// Drives the Linux volume-ownership resolution against a fixture-owned fake /proc/mounts and
 /// /sys/class/block tree whose symlinks encode which USB device backs each volume. The
-/// load-bearing case is a volume that belongs to a different device than the one asking.
+/// case that matters most is a volume that belongs to a different device than the one asking.
 /// </summary>
 public sealed class UsbVolumeOwnerTests : IDisposable
 {
