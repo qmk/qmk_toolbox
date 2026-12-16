@@ -28,7 +28,6 @@ OutputBaseFilename=qmk_toolbox_install
 SetupIconFile={#IconFile}
 Compression=lzma
 SolidCompression=yes
-ChangesAssociations=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
