@@ -30,6 +30,7 @@ docker run --rm \
     -w /app \
     mcr.microsoft.com/dotnet/sdk:10.0 \
     sh -c '
+        set -e
         dotnet test QmkToolbox.slnx \
             --collect:"XPlat Code Coverage" \
             --settings coverage.runsettings \

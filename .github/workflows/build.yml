@@ -19,8 +19,9 @@ jobs:
       with:
         fetch-depth: 0
 
-    # Build and test run through the same Docker-based scripts as local development;
-    # the test container reuses the build container's outputs (same mounted paths).
+    - name: Check formatting
+      run: ./scripts/check-format.sh
+
     - name: Build
       run: ./scripts/build.sh --configuration Release
 
