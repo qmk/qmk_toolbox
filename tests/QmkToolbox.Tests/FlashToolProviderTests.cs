@@ -77,12 +77,9 @@ public sealed class FlashToolProviderExtractionTests : IDisposable
     }
 
     [Fact]
-    public void DescribeVersions_ReadsHostAndHashFromInstalledManifests()
+    public void DescribeVersions_BeforeExtraction_ReportsBundledVersions()
     {
-        FlashToolProvider provider = Provider();
-        provider.EnsureResourceFolder();
-
-        string info = provider.DescribeVersions();
+        string info = Provider().DescribeVersions();
 
         Assert.Contains("Flash utils: testhost:cafebabe", info);
         Assert.Contains("hidapi: testhost:deadbeef", info);

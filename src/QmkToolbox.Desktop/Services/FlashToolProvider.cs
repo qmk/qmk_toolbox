@@ -51,26 +51,24 @@ public class FlashToolProvider(string? resourceFolder = null, Assembly? resource
     }
 
     /// <summary>
-    /// One line describing the installed flash utils, hidapi, and (on Linux) udev rule versions.
+    /// One line describing the bundled flash utils, hidapi, and (on Linux) udev rule versions.
     /// </summary>
     public string DescribeVersions()
     {
         try
         {
-            string folder = GetResourceFolder();
-            (string Host, string Hash)? flash = ReadReleaseManifest(folder, "flashutils");
-            (string Host, string Hash)? hidapi = ReadReleaseManifest(folder, "hidapi");
+            (string Host, string Hash)? flash = ReadReleaseManifest("flashutils");
+            (string Host, string Hash)? hidapi = ReadReleaseManifest("hidapi");
             string flashStr = flash.HasValue ? $"{flash.Value.Host}:{flash.Value.Hash}" : "unknown";
             string hidapiStr = hidapi.HasValue ? $"{hidapi.Value.Host}:{hidapi.Value.Hash}" : "unknown";
             string info = $"Flash utils: {flashStr}, hidapi: {hidapiStr}";
             if (OperatingSystem.IsLinux())
             {
                 string udevStr = "unknown";
-                string? installedManifest = Directory.EnumerateFiles(folder, "qmk_udev_release_*").FirstOrDefault();
-                if (installedManifest != null)
+                if (FindReleaseManifest("qmk_udev") is { } manifest)
                 {
-                    string arch = Path.GetFileName(installedManifest)["qmk_udev_release_".Length..];
-                    string? version = ReadCommitDate(() => File.OpenRead(installedManifest));
+                    string arch = manifest[(ResourcePrefix.Length + 1 + "qmk_udev_release_".Length)..];
+                    string? version = ReadCommitDate(() => _resources.GetManifestResourceStream(manifest));
                     udevStr = version != null ? $"{arch}:{version}" : "unknown";
                 }
                 info += $", qmk_udev: {udevStr}";
@@ -151,13 +149,21 @@ public class FlashToolProvider(string? resourceFolder = null, Assembly? resource
             MakeExecutable(destPath);
     }
 
-    private static (string Host, string Hash)? ReadReleaseManifest(string folder, string prefix)
+    private string? FindReleaseManifest(string prefix) =>
+        _resources.GetManifestResourceNames().FirstOrDefault(
+            n => n.StartsWith($"{ResourcePrefix}.{prefix}_release_", StringComparison.Ordinal));
+
+    private (string Host, string Hash)? ReadReleaseManifest(string prefix)
     {
-        string? file = Directory.EnumerateFiles(folder, $"{prefix}_release_*").FirstOrDefault();
-        if (file == null)
+        if (FindReleaseManifest(prefix) is not { } manifest)
             return null;
+        using Stream? stream = _resources.GetManifestResourceStream(manifest);
+        if (stream == null)
+            return null;
+        using var reader = new StreamReader(stream);
         string? host = null, hash = null;
-        foreach (string line in File.ReadAllLines(file))
+        string? line;
+        while ((line = reader.ReadLine()) != null)
         {
             string[] parts = line.Split('=', 2);
             if (parts.Length != 2)

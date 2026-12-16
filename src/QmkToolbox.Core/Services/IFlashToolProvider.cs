@@ -24,6 +24,6 @@ public interface IFlashToolProvider
     /// <summary>Clears the resource folder and re-extracts all bundled resources.</summary>
     void ClearAndReExtract();
 
-    /// <summary>One human-readable line describing the installed resource versions, for the startup banner.</summary>
+    /// <summary>One human-readable line describing the bundled resource versions, for the startup banner.</summary>
     string DescribeVersions();
 }
