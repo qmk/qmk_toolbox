@@ -77,8 +77,8 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
         return null;
     }
 
-    protected Task<string?> FindMountPointAsync(string markerFile) =>
-        PollAsync(() => Services.UsbResolver.FindMarkerVolume(Device, markerFile), Services.PollDelayMs);
+    protected Task<string?> FindMountPointAsync(string markerFile, bool markerRequired) =>
+        PollAsync(() => Services.UsbResolver.FindMarkerVolume(Device, markerFile, markerRequired), Services.PollDelayMs);
 
     protected async Task<string> RequireComPortAsync()
     {

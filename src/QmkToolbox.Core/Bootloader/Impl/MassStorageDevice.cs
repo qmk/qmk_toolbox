@@ -23,7 +23,9 @@ internal sealed class MassStorageDevice : BootloaderDevice
     {
         ValidateFileExtension(file, _family.Extensions);
 
-        MountPoint = await FindMountPointAsync(_family.MarkerFile).ConfigureAwait(false);
+        // Some LUFA MS boards mount a volume with no FLASH.BIN on it. Their VID/PID already
+        // identifies them, so only a family recognised by its marker needs the marker here.
+        MountPoint = await FindMountPointAsync(_family.MarkerFile, markerRequired: _family.ProbeOnUnknownDevice).ConfigureAwait(false);
         if (MountPoint == null)
         {
             Output("Mount point not found! The volume must be mounted before flashing.", MessageType.Error);

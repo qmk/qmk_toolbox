@@ -352,7 +352,7 @@ public class FlashCommandTests
     [Fact]
     public async Task LufaMsDevice_Flash_CopiesFileToMountPointAsync()
     {
-        // The LUFA MS virtual FAT ships FLASH.BIN, so the marker file and the destination the
+        // LUFA's virtual FAT normally lists FLASH.BIN, so the marker file and the destination the
         // firmware overwrites are the same file.
         string mountDir = MarkerVolumeDir("FLASH.BIN");
         string src = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.bin");
@@ -371,6 +371,34 @@ public class FlashCommandTests
             string dest = Path.Combine(mountDir, "FLASH.BIN");
             Assert.True(File.Exists(dest));
             Assert.Equal(await File.ReadAllBytesAsync(src), await File.ReadAllBytesAsync(dest));
+        }
+        finally
+        {
+            if (Directory.Exists(mountDir))
+                Directory.Delete(mountDir, true);
+            if (File.Exists(src))
+                File.Delete(src);
+        }
+    }
+
+    [Fact]
+    public async Task LufaMsDevice_Flash_VolumeWithoutFlashBin_CopiesFileToMountPointAsync()
+    {
+        string mountDir = Directory.CreateTempSubdirectory("volume-").FullName;
+        string src = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.bin");
+        await File.WriteAllBytesAsync(src, [0x01, 0x02, 0x03]);
+
+        try
+        {
+            var resolver = new FakeUsbResolver();
+            resolver.Volumes.Add(mountDir);
+
+            BootloaderDevice bd = BootloaderFactory.CreateDevice(
+                Usb(0x03EB, 0x2045), Services(resolver))!;
+
+            await bd.FlashAsync("", src);
+
+            Assert.Equal(await File.ReadAllBytesAsync(src), await File.ReadAllBytesAsync(Path.Combine(mountDir, "FLASH.BIN")));
         }
         finally
         {
