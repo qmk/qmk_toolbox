@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform.Storage;
 using QmkToolbox.Core.Services;
+using QmkToolbox.Desktop.Models;
 using QmkToolbox.Desktop.Services;
 using QmkToolbox.Desktop.ViewModels;
 using QmkToolbox.Desktop.Views;
@@ -85,6 +87,21 @@ public partial class App : Application
             mainWindow = new MainWindow { DataContext = vm };
             MainWindowHost.Attach(mainWindow, vm, windowService);
             desktop.MainWindow = mainWindow;
+
+            // macOS passes a document opened from Finder, the Dock or `open` as an activation
+            // event, never as a command-line argument.
+            if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)
+            {
+                activatable.Activated += (_, e) =>
+                {
+                    if (e is FileActivatedEventArgs { Files: [IStorageItem file, ..] }
+                        && file.TryGetLocalPath() is { } path
+                        && FirmwareFiles.IsFirmwareFile(path))
+                    {
+                        session.SetFirmwarePath(path);
+                    }
+                };
+            }
 
             // Serves Windows and Linux only: on macOS the NSMenuBar reads NativeMenu.Menu from
             // the Application during Initialize(), before this method runs, so this SetMenu
