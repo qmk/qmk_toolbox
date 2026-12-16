@@ -49,7 +49,7 @@ See the [QMK Docs](https://docs.qmk.fm/newbs_testing_debugging#debugging) for mo
 
 ### System requirements
 
-* Windows 10 May 2020 Update (20H1) or higher
+* Windows 10 22H2 or higher
 * macOS 13 (Ventura) or higher, on Apple Silicon or Intel
 * Linux (x86_64, aarch64/arm64)
 
