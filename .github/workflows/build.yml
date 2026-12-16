@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, avalonia-net10-port]
+    branches: [master]
   pull_request:
   release:
     types: [published]
@@ -143,14 +143,8 @@ jobs:
         name: qmk_toolbox-macos-signed
         merge-multiple: true
 
-    - name: Delete existing release
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: gh release delete --repo ${{ github.repository }} ${{ github.ref_name }} --yes || true
-
     - uses: softprops/action-gh-release@v3
       with:
-        make_latest: true
         files: |
           qmk_toolbox-macOS.app.zip
           qmk_toolbox-macOS.dmg
@@ -162,7 +156,7 @@ jobs:
   publish_beta:
     needs: [build, sign_macos]
     name: Publish beta
-    if: github.event_name == 'push' && github.ref == 'refs/heads/avalonia-net10-port'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -188,12 +182,12 @@ jobs:
     - name: Delete existing beta release
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: gh release delete --repo ${{ github.repository }} beta-xplat --yes --cleanup-tag || true
+      run: gh release delete --repo ${{ github.repository }} beta --yes --cleanup-tag || true
 
     - uses: softprops/action-gh-release@v3
       with:
-        tag_name: beta-xplat
-        name: Beta-CrossPlatform
+        tag_name: beta
+        name: Latest Beta
         prerelease: true
         make_latest: false
         target_commitish: ${{ github.sha }}
