@@ -40,8 +40,8 @@ public static class AppMenu
         var eepromMenu = new NativeMenu
         {
             new NativeMenuItem("Clear EEPROM") { Command = vm.Session.ClearEepromCommand, Gesture = new KeyGesture(Key.E, accelerator | KeyModifiers.Shift) },
-            new NativeMenuItem("Set Left Hand") { Command = vm.Session.SetLeftHandCommand, Gesture = new KeyGesture(Key.Left, accelerator | KeyModifiers.Shift) },
-            new NativeMenuItem("Set Right Hand") { Command = vm.Session.SetRightHandCommand, Gesture = new KeyGesture(Key.Right, accelerator | KeyModifiers.Shift) }
+            new NativeMenuItem("Set Left Hand") { Command = vm.Session.SetLeftHandCommand },
+            new NativeMenuItem("Set Right Hand") { Command = vm.Session.SetRightHandCommand }
         };
 
         var themeMenu = new NativeMenu

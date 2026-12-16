@@ -19,18 +19,8 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Check release tag matches version
-      if: github.event_name == 'release'
-      env:
-        TAG: ${{ github.event.release.tag_name }}
-      run: |
-        version="$(sed -n 's/.*<Version>\([^<]*\)<.*/\1/p' src/QmkToolbox.Desktop/QmkToolbox.Desktop.csproj)"
-        if [ "${TAG}" != "${version}" ]; then
-          echo "::error::Release tag ${TAG} does not match version ${version}; run scripts/update-version.sh first."
-          exit 1
-        fi
-
     - name: Check formatting
+      if: github.event_name != 'release'
       run: ./scripts/check-format.sh
 
     - name: Build

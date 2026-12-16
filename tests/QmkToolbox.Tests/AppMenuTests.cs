@@ -187,8 +187,6 @@ public sealed class AppMenuTests : IDisposable
     [InlineData("Flash", Key.F)]
     [InlineData("Exit DFU", Key.X)]
     [InlineData("Clear EEPROM", Key.E)]
-    [InlineData("Set Left Hand", Key.Left)]
-    [InlineData("Set Right Hand", Key.Right)]
     public void ToolsItems_AdvertiseTheirShortcuts(string header, Key key)
     {
         NativeMenu menu = AppMenu.Build(NewVm(isWindows: true, isLinux: false));
