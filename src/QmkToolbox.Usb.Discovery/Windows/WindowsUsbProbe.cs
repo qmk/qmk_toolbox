@@ -239,15 +239,27 @@ internal sealed class WindowsUsbProbe : IUsbProbe
             return true;
         string service = GetDevNodeProperty(devNode, CM_DRP_SERVICE);
         if (service.Length == 0)
+            return HasProblem(devNode);
+        if (!string.Equals(service, "usbccgp", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        // A usbccgp root settles when every child function has. The functions bind one at a
+        // time, so a root read after its first child binds reports only that child's driver.
+        if (CM_Get_Child(out uint child, devNode, 0) != CR_SUCCESS)
+            return false;
+        do
         {
-            // No service and no problem code means driver binding is still in progress.
-            return CM_Get_DevNode_Status(out uint status, out _, devNode, 0) == CR_SUCCESS
-                && (status & DN_HAS_PROBLEM) != 0;
+            if (GetDevNodeProperty(child, CM_DRP_SERVICE).Length == 0 && !HasProblem(child))
+                return false;
         }
-        // A usbccgp root settles when its child functions have enumerated.
-        return !string.Equals(service, "usbccgp", StringComparison.OrdinalIgnoreCase)
-            || CollectChildServices(devNode).Count > 0;
+        while (CM_Get_Sibling(out child, child, 0) == CR_SUCCESS);
+        return true;
     }
+
+    // No service and no problem code means driver binding is still in progress.
+    private static bool HasProblem(uint devNode) =>
+        CM_Get_DevNode_Status(out uint status, out _, devNode, 0) == CR_SUCCESS
+            && (status & DN_HAS_PROBLEM) != 0;
 
     private static UsbDeviceInfo? BuildDeviceInfo(string deviceInterfacePath)
     {
