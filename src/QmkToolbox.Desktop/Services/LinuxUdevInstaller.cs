@@ -25,7 +25,7 @@ public static class LinuxUdevInstaller
 
         if (!File.Exists(qmkIdSrc) || !File.Exists(rulesSrc))
         {
-            output("udev resources not found. Please clear and re-extract resources via Tools → Clear Resources.", MessageType.Error);
+            output("udev resources not found. Use Clear Resources in the Tools menu to re-extract them.", MessageType.Error);
             return;
         }
 

@@ -45,7 +45,7 @@ public sealed class UsbSerialPortsTests : IDisposable
         Directory.CreateSymbolicLink(Path.Combine(ClassTty, ttyName), relativeNode);
     }
 
-    // The Caterina regression case: the device publishes string descriptors, so nothing
+    // The Caterina case: the device publishes string descriptors, so nothing
     // in any udev-derived name carries the VID/PID; only the sysfs attributes do.
     [FactOnLinux]
     public void StringDescriptorBootloader_ResolvesByVidPid()

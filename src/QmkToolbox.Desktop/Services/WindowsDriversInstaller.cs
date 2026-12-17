@@ -21,7 +21,7 @@ public static class WindowsDriversInstaller
 
         if (!File.Exists(installerPath) || !File.Exists(driversPath))
         {
-            logError("Driver installer not found. Please clear and re-extract resources via Tools → Clear Resources.");
+            logError("Driver installer not found. Use Clear Resources in the Tools menu to re-extract it.");
             return;
         }
 
