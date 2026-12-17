@@ -47,6 +47,11 @@
                         <TextBlock Text="✓" IsVisible="{Binding Session.ShowAllDevices}" />
                     </MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="_Manual MCU Selection" Command="{Binding ToggleManualMcuSelectionCommand}" IsChecked="{Binding Session.ManualMcuSelection}">
+                    <MenuItem.Icon>
+                        <TextBlock Text="✓" IsVisible="{Binding Session.ManualMcuSelection}" />
+                    </MenuItem.Icon>
+                </MenuItem>
                 <Separator />
                 <MenuItem Header="_Key Tester" Command="{Binding OpenKeyTesterCommand}" />
                 <MenuItem Header="_HID Console" Command="{Binding OpenHidConsoleCommand}" />
@@ -104,6 +109,7 @@
                     <Button Grid.Column="1" Content="Open" Command="{Binding OpenFileCommand}"
                             VerticalAlignment="Center" Margin="4,0" />
                     <ComboBox Grid.Column="2"
+                              IsVisible="{Binding Session.ManualMcuSelection}"
                               ItemsSource="{Binding Session.McuList}"
                               SelectedItem="{Binding Session.SelectedMcuPair}"
                               PlaceholderText="Select MCU"
@@ -130,6 +136,7 @@
                            VerticalAlignment="Top" HorizontalAlignment="Left" />
                 <TextBlock Grid.Column="2"
                            Text="MCU (AVR only)"
+                           IsVisible="{Binding Session.ManualMcuSelection}"
                            Background="{DynamicResource SemiColorBackground0}"
                            Padding="4,0"
                            VerticalAlignment="Top" HorizontalAlignment="Left" />

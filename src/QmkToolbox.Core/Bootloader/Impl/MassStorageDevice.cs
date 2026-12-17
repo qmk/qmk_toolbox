@@ -19,7 +19,7 @@ internal sealed class MassStorageDevice : BootloaderDevice
         MountPoint = mountPoint;
     }
 
-    public override async Task FlashAsync(string mcu, string file)
+    public override async Task FlashAsync(string? mcuOverride, string file)
     {
         ValidateFileExtension(file, _family.Extensions);
 

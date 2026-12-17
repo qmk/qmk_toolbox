@@ -114,16 +114,19 @@ internal sealed class FakeProcessRunner(IRunningProcess? process = null, Excepti
 
 /// <summary>
 /// Records every launched command as "file arg1 arg2 …" and hands back an instantly-exiting
-/// fake process, so command-construction tests never fork a real child.
+/// fake process, so command-construction tests never fork a real child. When
+/// <paramref name="firstReply"/> is given, the first launch returns it.
 /// </summary>
-internal sealed class CapturingProcessRunner : IProcessRunner
+internal sealed class CapturingProcessRunner(FakeRunningProcess? firstReply = null) : IProcessRunner
 {
     public List<string> Commands { get; } = [];
 
     public IRunningProcess Start(string fileName, string workingDir, IReadOnlyList<string> args)
     {
         Commands.Add(string.Join(' ', [fileName, .. args]));
-        return new FakeRunningProcess();
+        FakeRunningProcess reply = firstReply ?? new FakeRunningProcess();
+        firstReply = null;
+        return reply;
     }
 }
 

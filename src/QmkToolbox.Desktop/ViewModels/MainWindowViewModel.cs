@@ -200,6 +200,9 @@ public partial class MainWindowViewModel : LogViewModelBase
     [RelayCommand]
     private void ToggleShowAllDevices() => Session.ShowAllDevices = !Session.ShowAllDevices;
 
+    [RelayCommand]
+    private void ToggleManualMcuSelection() => Session.ManualMcuSelection = !Session.ManualMcuSelection;
+
     public void LogError(string message) => Log(message, MessageType.Error);
     public void LogInfo(string message) => Log(message, MessageType.Info);
 }

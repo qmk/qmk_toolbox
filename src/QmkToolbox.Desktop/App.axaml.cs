@@ -9,6 +9,7 @@ using QmkToolbox.Desktop.Services;
 using QmkToolbox.Desktop.ViewModels;
 using QmkToolbox.Desktop.Views;
 using QmkToolbox.Usb.Discovery;
+using QmkToolbox.Usb.Hid;
 
 namespace QmkToolbox.Desktop;
 
@@ -62,7 +63,10 @@ public partial class App : Application
             usbDetector.DiagnosticTrace = trace;
 
             var bootloaderServices = new Core.Bootloader.BootloaderServices(
-                toolProvider, new UsbDeviceResolver(), output);
+                toolProvider, new UsbDeviceResolver(), output)
+            {
+                HidInterfaces = device => device.EnumerateHidInterfaces(),
+            };
             var orchestrator = new FlashOrchestrator(bootloaderServices);
 
             var session = new FlashSession(

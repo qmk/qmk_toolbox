@@ -77,7 +77,7 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
         // for most devices, up to ~2.5 s for serial-port bootloaders.
         _ = bd.WhenReadyAsync().ContinueWith(_ =>
         {
-            Output($"{bd.Name} device connected{WindowsDriverSuffix(bd)}: {bd}", MessageType.Bootloader);
+            Output($"{bd.Name} device connected{McuSuffix(bd)}{WindowsDriverSuffix(bd)}: {bd}", MessageType.Bootloader);
             // A composite device binds one driver per function, so any of them satisfies the
             // preference. A match still cannot prove the bootloader's own interface holds it;
             // see UsbDeviceInfo.Drivers before narrowing this.
@@ -173,14 +173,14 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
         }
     }
 
-    public Task<bool> FlashAllAsync(string mcu, string firmwarePath) =>
-        RunExclusiveAsync(() => FlashAllCoreAsync(mcu, firmwarePath));
+    public Task<bool> FlashAllAsync(string? mcuOverride, string firmwarePath) =>
+        RunExclusiveAsync(() => FlashAllCoreAsync(mcuOverride, firmwarePath));
 
-    public Task<bool> ResetAllAsync(string mcu) =>
-        RunExclusiveAsync(() => ResetAllCoreAsync(mcu));
+    public Task<bool> ResetAllAsync(string? mcuOverride) =>
+        RunExclusiveAsync(() => ResetAllCoreAsync(mcuOverride));
 
-    public Task<bool> FlashEepromAsync(string mcu, string fileName, string startMessage, string completeMessage) =>
-        RunExclusiveAsync(() => FlashEepromCoreAsync(mcu, fileName, startMessage, completeMessage));
+    public Task<bool> FlashEepromAsync(string? mcuOverride, string fileName, string startMessage, string completeMessage) =>
+        RunExclusiveAsync(() => FlashEepromCoreAsync(mcuOverride, fileName, startMessage, completeMessage));
 
     /// <summary>
     /// Marks <paramref name="device"/> as the operation's cancellation subject while
@@ -207,7 +207,7 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
         }
     }
 
-    private async Task FlashAllCoreAsync(string mcu, string firmwarePath)
+    private async Task FlashAllCoreAsync(string? mcuOverride, string firmwarePath)
     {
         Output($"[FLASH] FlashAllAsync start  (bootloaders:{BootloaderCount})", MessageType.Debug);
         try
@@ -217,10 +217,10 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
                 try
                 {
                     Output("Attempting to flash, please don't remove device", MessageType.Bootloader);
-                    await ForDeviceAsync(b, () => b.FlashAsync(mcu, firmwarePath)).ConfigureAwait(false);
+                    await ForDeviceAsync(b, () => b.FlashAsync(mcuOverride, firmwarePath)).ConfigureAwait(false);
                     Output("Flash complete", MessageType.Bootloader);
                 }
-                catch (Exception ex) when (ex is UnsupportedFileFormatException or ComPortNotFoundException)
+                catch (BootloaderException ex)
                 {
                     Output(ex.Message, MessageType.Error);
                 }
@@ -232,33 +232,33 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
         }
     }
 
-    private async Task ResetAllCoreAsync(string mcu)
+    private async Task ResetAllCoreAsync(string? mcuOverride)
     {
         Output($"[RESET] ResetAllAsync start  (bootloaders:{BootloaderCount})", MessageType.Debug);
         foreach (BootloaderDevice b in SnapshotBootloaders().Where(b => b.IsResettable))
         {
             try
             {
-                await ForDeviceAsync(b, () => b.ResetAsync(mcu)).ConfigureAwait(false);
+                await ForDeviceAsync(b, () => b.ResetAsync(mcuOverride)).ConfigureAwait(false);
             }
-            catch (ComPortNotFoundException ex)
+            catch (BootloaderException ex)
             {
                 Output(ex.Message, MessageType.Error);
             }
         }
     }
 
-    private async Task FlashEepromCoreAsync(string mcu, string fileName, string startMessage, string completeMessage)
+    private async Task FlashEepromCoreAsync(string? mcuOverride, string fileName, string startMessage, string completeMessage)
     {
         foreach (BootloaderDevice b in SnapshotBootloaders().Where(b => b.IsEepromFlashable))
         {
             try
             {
                 Output(startMessage, MessageType.Bootloader);
-                await ForDeviceAsync(b, () => b.FlashEepromAsync(mcu, fileName)).ConfigureAwait(false);
+                await ForDeviceAsync(b, () => b.FlashEepromAsync(mcuOverride, fileName)).ConfigureAwait(false);
                 Output(completeMessage, MessageType.Bootloader);
             }
-            catch (ComPortNotFoundException ex)
+            catch (BootloaderException ex)
             {
                 Output(ex.Message, MessageType.Error);
             }
@@ -279,6 +279,9 @@ public class FlashOrchestrator(BootloaderServices services) : IDisposable
         WindowsDriverSuffix(device.Drivers.Contains(device.PreferredDriver)
             ? device.PreferredDriver
             : Join(device.Drivers));
+
+    private static string McuSuffix(BootloaderDevice device) =>
+        device.DetectedMcu is { } part ? $" ({part})" : "";
 
     // The set has no order of its own, so sort for a log line that reads the same each run.
     private static string Join(IReadOnlySet<string> drivers) =>

@@ -28,7 +28,7 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.False(service.Current.AutoFlashEnabled);
         Assert.Equal("", service.Current.FirmwareFilePath);
         Assert.Empty(service.Current.FirmwareFileHistory);
-        Assert.Equal("atmega32u4", service.Current.SelectedMcu);
+        Assert.Equal("", service.Current.SelectedMcu);
         Assert.Equal("Default", service.Current.ThemeVariant);
         Assert.Empty(service.Current.WindowBounds);
     }
@@ -62,6 +62,16 @@ public sealed class SettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void Save_ManualMcuSelection_RoundTrips()
+    {
+        SettingsService service = NewService();
+        service.Current.ManualMcuSelection = true;
+        service.Save();
+
+        Assert.True(NewService().Current.ManualMcuSelection);
+    }
+
+    [Fact]
     public void Save_MissingDirectory_CreatesIt()
     {
         // SettingsPath nests two directories that don't exist on a fresh install.
@@ -88,7 +98,7 @@ public sealed class SettingsServiceTests : IDisposable
 
         Assert.True(service.Current.ShowAllDevices);
         Assert.False(service.Current.AutoFlashEnabled);
-        Assert.Equal("atmega32u4", service.Current.SelectedMcu);
+        Assert.Equal("", service.Current.SelectedMcu);
     }
 
     [Fact]
@@ -101,7 +111,7 @@ public sealed class SettingsServiceTests : IDisposable
 
         Assert.Equal("/my/firmware.hex", service.Current.FirmwareFilePath);
         Assert.False(service.Current.ShowAllDevices);
-        Assert.Equal("atmega32u4", service.Current.SelectedMcu);
+        Assert.Equal("", service.Current.SelectedMcu);
         Assert.Equal("Default", service.Current.ThemeVariant);
         Assert.Empty(service.Current.WindowBounds);
     }
@@ -130,6 +140,6 @@ public sealed class SettingsServiceTests : IDisposable
         SettingsService service = NewService();
 
         Assert.True(service.Current.FirstStart);
-        Assert.Equal("atmega32u4", service.Current.SelectedMcu);
+        Assert.Equal("", service.Current.SelectedMcu);
     }
 }
