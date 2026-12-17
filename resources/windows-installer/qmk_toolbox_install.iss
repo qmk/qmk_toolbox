@@ -20,8 +20,11 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={localappdata}\Programs\{#MyAppName}
+DefaultDirName={autopf}\{#MyAppName}
 PrivilegesRequired=lowest
+; 0.3.x installed for all users. Setup adopts an existing install's mode, and so upgrades
+; it in place, only when the install mode dialog is allowed.
+PrivilegesRequiredOverridesAllowed=dialog
 DisableProgramGroupPage=yes
 OutputDir={#OutputDir}
 OutputBaseFilename=qmk_toolbox_install
@@ -49,3 +52,15 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
+[Code]
+// 0.3.x registered the qmk:// protocol for all users. The app does not handle qmk:// URLs
+// and reports one as an unsupported file.
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Command: String;
+begin
+  if (CurStep = ssPostInstall) and IsAdminInstallMode and
+     RegQueryStringValue(HKEY_CLASSES_ROOT, 'qmk\shell\open\command', '', Command) and
+     (Pos('{#MyAppExeName}', Command) > 0) then
+    RegDeleteKeyIncludingSubkeys(HKEY_CLASSES_ROOT, 'qmk');
+end;
