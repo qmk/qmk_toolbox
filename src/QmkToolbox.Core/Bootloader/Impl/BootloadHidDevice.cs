@@ -14,12 +14,12 @@ internal sealed class BootloadHidDevice : BootloaderDevice
         IsResettable = true;
     }
 
-    public override Task FlashAsync(string mcu, string file)
+    public override Task FlashAsync(string? mcuOverride, string file)
     {
         ValidateFileExtension(file, ".hex");
         return RunToolAsync("bootloadHID", "-r", file);
     }
 
-    public override Task ResetAsync(string mcu) =>
+    public override Task ResetAsync(string? mcuOverride) =>
         RunToolAsync("bootloadHID", "-r");
 }

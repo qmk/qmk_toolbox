@@ -11,13 +11,13 @@ public static class BootloaderFactory
         // ── Atmel Corporation (0x03EB) ──────────────────────────────────
         [(0x03EB, 0x2045)] = BootloaderType.LufaMs,
         [(0x03EB, 0x2067)] = BootloaderType.LufaHid,
-        [(0x03EB, 0x2FEF)] = BootloaderType.AtmelDfu, // ATmega16U2
-        [(0x03EB, 0x2FF0)] = BootloaderType.AtmelDfu, // ATmega32U2
-        [(0x03EB, 0x2FF3)] = BootloaderType.AtmelDfu, // ATmega16U4
-        [(0x03EB, 0x2FF4)] = BootloaderType.AtmelDfu, // ATmega32U4
-        [(0x03EB, 0x2FF9)] = BootloaderType.AtmelDfu, // AT90USB64
-        [(0x03EB, 0x2FFA)] = BootloaderType.AtmelDfu, // AT90USB162
-        [(0x03EB, 0x2FFB)] = BootloaderType.AtmelDfu, // AT90USB128
+        [(0x03EB, 0x2FEF)] = BootloaderType.AtmelDfu,
+        [(0x03EB, 0x2FF0)] = BootloaderType.AtmelDfu,
+        [(0x03EB, 0x2FF3)] = BootloaderType.AtmelDfu,
+        [(0x03EB, 0x2FF4)] = BootloaderType.AtmelDfu,
+        [(0x03EB, 0x2FF9)] = BootloaderType.AtmelDfu,
+        [(0x03EB, 0x2FFA)] = BootloaderType.AtmelDfu,
+        [(0x03EB, 0x2FFB)] = BootloaderType.AtmelDfu,
         [(0x03EB, 0x6124)] = BootloaderType.AtmelSamBa,
 
         // ── STMicroelectronics (0x0483) ─────────────────────────────────

@@ -61,6 +61,8 @@ public static class AppMenu
                 nameof(FlashSession.AutoFlashEnabled), () => vm.Session.AutoFlashEnabled),
             CheckBox("Show All Devices", vm.ToggleShowAllDevicesCommand, vm.Session,
                 nameof(FlashSession.ShowAllDevices), () => vm.Session.ShowAllDevices),
+            CheckBox("Manual MCU Selection", vm.ToggleManualMcuSelectionCommand, vm.Session,
+                nameof(FlashSession.ManualMcuSelection), () => vm.Session.ManualMcuSelection),
             new NativeMenuItemSeparator(),
             new NativeMenuItem("Key Tester") { Command = vm.OpenKeyTesterCommand },
             new NativeMenuItem("HID Console") { Command = vm.OpenHidConsoleCommand },

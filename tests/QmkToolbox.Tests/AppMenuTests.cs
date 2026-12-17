@@ -113,6 +113,27 @@ public sealed class AppMenuTests : IDisposable
     }
 
     [Fact]
+    public void ManualMcuSelectionItem_TracksSessionState()
+    {
+        NativeMenu menu = AppMenu.Build(_vm);
+        NativeMenuItem item = Find(menu, "Manual MCU Selection");
+
+        _vm.Session.ManualMcuSelection = true;
+
+        Assert.True(item.IsChecked);
+    }
+
+    [Fact]
+    public void ManualMcuSelectionItem_TogglesTheSession()
+    {
+        NativeMenu menu = AppMenu.Build(_vm);
+
+        Find(menu, "Manual MCU Selection").Command!.Execute(null);
+
+        Assert.True(_vm.Session.ManualMcuSelection);
+    }
+
+    [Fact]
     public void ApplicationMenu_NonMacOS_HasAboutAndQuit()
     {
         NativeMenu menu = AppMenu.BuildApplicationMenu(_vm, isMacOS: false);

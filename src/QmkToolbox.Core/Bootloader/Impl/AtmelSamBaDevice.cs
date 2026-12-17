@@ -14,14 +14,14 @@ internal sealed class AtmelSamBaDevice : BootloaderDevice
         IsResettable = true;
     }
 
-    public override async Task FlashAsync(string mcu, string file)
+    public override async Task FlashAsync(string? mcuOverride, string file)
     {
         ValidateFileExtension(file, ".bin");
         string port = await RequireComPortAsync().ConfigureAwait(false);
         await RunToolAsync("mdloader", "-p", port, "-D", file, "--restart");
     }
 
-    public override async Task ResetAsync(string mcu)
+    public override async Task ResetAsync(string? mcuOverride)
     {
         string port = await RequireComPortAsync().ConfigureAwait(false);
         await RunToolAsync("mdloader", "-p", port, "--restart");

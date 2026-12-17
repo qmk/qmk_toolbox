@@ -3,6 +3,7 @@ using QmkToolbox.Core.Bootloader;
 using QmkToolbox.Core.Models;
 using QmkToolbox.Core.Services;
 using QmkToolbox.Usb.Discovery;
+using QmkToolbox.Usb.Hid;
 using Xunit;
 
 namespace QmkToolbox.Tests;
@@ -122,6 +123,23 @@ public class FlashCommandTests
 
         Assert.Single(cmds);
         Assert.Equal("dfu-programmer at90usb1286 reset", cmds[0]);
+    }
+
+    [Theory]
+    [InlineData(0x2FEF, "atmega16u2")]
+    [InlineData(0x2FF0, "atmega32u2")]
+    [InlineData(0x2FF3, "atmega16u4")]
+    [InlineData(0x2FF4, "atmega32u4")]
+    [InlineData(0x2FF9, "at90usb646")]
+    [InlineData(0x2FFA, "at90usb162")]
+    [InlineData(0x2FFB, "at90usb1286")]
+    public async Task AtmelDfuDevice_Flash_NoOverride_UsesThePartForItsProductIdAsync(ushort pid, string part)
+    {
+        List<string> cmds = await CommandsAsync(
+            Usb(0x03EB, pid), null,
+            bd => bd.FlashAsync(null, "test.hex"));
+
+        Assert.Equal($"dfu-programmer {part} flash --force test.hex", cmds[1]);
     }
 
     // ── dfu-util devices (APM32, AT32, GD32V, STM32) ─────────────────────────
@@ -260,6 +278,16 @@ public class FlashCommandTests
     }
 
     [Fact]
+    public async Task CaterinaDevice_Flash_NoOverride_UsesAtmega32u4Async()
+    {
+        List<string> cmds = await CommandsAsync(
+            Usb(0x1209, 0x2302), ResolverWithSerialPort(),
+            bd => bd.FlashAsync(null, "test.hex"));
+
+        Assert.Equal("avrdude -p atmega32u4 -c avr109 -U flash:w:test.hex:i -P ttyACM0", Assert.Single(cmds));
+    }
+
+    [Fact]
     public async Task CaterinaDevice_FlashEepromAsync()
     {
         List<string> cmds = await CommandsAsync(
@@ -310,6 +338,36 @@ public class FlashCommandTests
         Assert.Equal("teensy_loader_cli -mmcu=at90usb1286 -bv", cmds[0]);
     }
 
+    private static BootloaderServices HalfKayServices(CapturingProcessRunner runner, ushort usage) =>
+        Services(runner: runner) with
+        {
+            HidInterfaces = _ => [new HidInterfaceInfo(0x16C0, 0x0478, 0, "", "", 0xFF9C, usage, "hid0")],
+        };
+
+    [Theory]
+    [InlineData(0x1A, "at90usb646")]  // Teensy++ 1.0
+    [InlineData(0x1B, "atmega32u4")]  // Teensy 2.0
+    [InlineData(0x1C, "at90usb1286")] // Teensy++ 2.0
+    public async Task HalfKayDevice_Flash_NoOverride_UsesThePartForItsHidUsageAsync(ushort usage, string part)
+    {
+        var runner = new CapturingProcessRunner();
+        BootloaderDevice bd = BootloaderFactory.CreateDevice(Usb(0x16C0, 0x0478), HalfKayServices(runner, usage))!;
+
+        await bd.FlashAsync(null, "test.hex");
+
+        Assert.Equal($"teensy_loader_cli -mmcu={part} test.hex -v", Assert.Single(runner.Commands));
+    }
+
+    [Fact]
+    public async Task HalfKayDevice_Flash_UnknownHidUsage_ThrowsAndLaunchesNoToolAsync()
+    {
+        var runner = new CapturingProcessRunner();
+        BootloaderDevice bd = BootloaderFactory.CreateDevice(Usb(0x16C0, 0x0478), HalfKayServices(runner, 0x24))!;
+
+        await Assert.ThrowsAsync<McuNotDetectedException>(() => bd.FlashAsync(null, "test.hex"));
+        Assert.Empty(runner.Commands);
+    }
+
     // ── KiibohdDfuDevice ──────────────────────────────────────────────────────
 
     [Fact]
@@ -345,6 +403,16 @@ public class FlashCommandTests
 
         Assert.Single(cmds);
         Assert.Equal("hid_bootloader_cli -mmcu=atmega32u4 test.hex -v", cmds[0]);
+    }
+
+    [Fact]
+    public async Task LufaHidDevice_Flash_NoOverride_UsesAtmega32u4Async()
+    {
+        List<string> cmds = await CommandsAsync(
+            Usb(0x03EB, 0x2067), null,
+            bd => bd.FlashAsync(null, "test.hex"));
+
+        Assert.Equal("hid_bootloader_cli -mmcu=atmega32u4 test.hex -v", Assert.Single(cmds));
     }
 
     // ── LufaMsDevice ──────────────────────────────────────────────────────────
@@ -642,6 +710,80 @@ public class FlashCommandTests
 
         Assert.Single(cmds);
         Assert.Equal($"avrdude -p atmega32u4 -c {programmer} -U eeprom:w:reset.eep:i", cmds[0]);
+    }
+
+    private const string ProbeMismatch =
+        "Device signature = 1E 95 02 (ATmega32, ATmega32A)\n" +
+        "Error: expected signature for AT90S1200 is 1E 90 01\n" +
+        "  - double check chip or use -F to carry on regardless\n" +
+        "\n" +
+        "Avrdude done.  Thank you.\n";
+
+    private const string ProbeUnreachable =
+        "Error: cannot find USB device with vid=0x16c0 pid=0x5dc vendor='www.fischl.de' product='USBasp'\n";
+
+    private static BootloaderDevice UsbAsp(IProcessRunner runner, MessageSink? output = null) =>
+        BootloaderFactory.CreateDevice(Usb(0x16C0, 0x05DC), Services(runner: runner, output: output))!;
+
+    [Fact]
+    public async Task IspDevice_Flash_NoOverride_OtherTarget_FlashesAsThePartAvrdudeNamesAsync()
+    {
+        var runner = new CapturingProcessRunner(new FakeRunningProcess(stderr: ProbeMismatch, exitCode: 1));
+
+        await UsbAsp(runner).FlashAsync(null, "test.hex");
+
+        Assert.Equal(
+            new[] { "avrdude -p 1200 -c usbasp", "avrdude -p ATmega32 -c usbasp -U flash:w:test.hex:i" },
+            runner.Commands);
+    }
+
+    [Fact]
+    public async Task IspDevice_FlashEeprom_NoOverride_ProbesFirstAsync()
+    {
+        var runner = new CapturingProcessRunner(new FakeRunningProcess(stderr: ProbeMismatch, exitCode: 1));
+
+        await UsbAsp(runner).FlashEepromAsync(null, "reset.eep");
+
+        Assert.Equal(
+            new[] { "avrdude -p 1200 -c usbasp", "avrdude -p ATmega32 -c usbasp -U eeprom:w:reset.eep:i" },
+            runner.Commands);
+    }
+
+    [Fact]
+    public async Task IspDevice_Flash_NoOverride_SignatureWithoutPartNames_ReportsAndDoesNotFlashAsync()
+    {
+        var runner = new CapturingProcessRunner(new FakeRunningProcess(stderr: "Device signature = FF FF FF\n", exitCode: 1));
+
+        McuNotDetectedException ex = await Assert.ThrowsAsync<McuNotDetectedException>(
+            () => UsbAsp(runner).FlashAsync(null, "test.hex"));
+
+        Assert.Equal("USBasp: the target chip could not be read.", ex.Message);
+        Assert.Single(runner.Commands);
+    }
+
+    [Fact]
+    public async Task IspDevice_Flash_NoOverride_ProbeMismatchIsNotShownAsAToolErrorAsync()
+    {
+        var log = new List<(string Text, MessageType Type)>();
+        var runner = new CapturingProcessRunner(new FakeRunningProcess(stderr: ProbeMismatch, exitCode: 1));
+
+        await UsbAsp(runner, (text, type) => { lock (log) log.Add((text, type)); }).FlashAsync(null, "test.hex");
+
+        Assert.DoesNotContain(log, m => m.Type == MessageType.CommandError);
+        Assert.Contains((ProbeMismatch, MessageType.Debug), log);
+        Assert.Contains(("Detected target: ATmega32", MessageType.Bootloader), log);
+    }
+
+    [Fact]
+    public async Task IspDevice_Flash_NoOverride_ProbeFailureShowsAvrdudeOutputAsAToolErrorAsync()
+    {
+        var log = new List<(string Text, MessageType Type)>();
+        var runner = new CapturingProcessRunner(new FakeRunningProcess(stderr: ProbeUnreachable, exitCode: 1));
+
+        await Assert.ThrowsAsync<McuNotDetectedException>(
+            () => UsbAsp(runner, (text, type) => { lock (log) log.Add((text, type)); }).FlashAsync(null, "test.hex"));
+
+        Assert.Contains((ProbeUnreachable, MessageType.CommandError), log);
     }
 
     // ── PicotoolDevice ────────────────────────────────────────────────────────
