@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>QmkToolbox.Desktop</RootNamespace>
+    <AssemblyName>qmk_toolbox</AssemblyName>
+    <Version>0.5.0</Version>
+    <Title>QMK Toolbox</Title>
+    <Description>A flashing/debug utility for devices running QMK Firmware</Description>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Resources/output.ico</ApplicationIcon>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <!-- Keep GitInfo from overriding the assembly version. -->
+    <GitVersion>false</GitVersion>
+  </PropertyGroup>
+  <!-- Both macOS RIDs share a single universal resource directory. -->
+  <PropertyGroup>
+    <_ResourceRid Condition="'$(RuntimeIdentifier)' == 'osx-x64' Or '$(RuntimeIdentifier)' == 'osx-arm64'">osx</_ResourceRid>
+    <_ResourceRid Condition="'$(_ResourceRid)' == ''">$(RuntimeIdentifier)</_ResourceRid>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="Resources/output.ico" />
+    <AvaloniaResource Include="Assets/Fonts/*.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../resources/firmware-support/mcu-list.txt" Link="Resources/mcu-list.txt" />
+    <EmbeddedResource Include="../../resources/firmware-support/reset.eep" Link="Resources/reset.eep" />
+    <EmbeddedResource Include="../../resources/firmware-support/reset_left.eep" Link="Resources/reset_left.eep" />
+    <EmbeddedResource Include="../../resources/firmware-support/reset_right.eep" Link="Resources/reset_right.eep" />
+  </ItemGroup>
+  <!-- RuntimeIdentifier is set only during `dotnet publish -r <rid>`; the condition keeps
+       the glob from evaluating without one. -->
+  <ItemGroup Condition="'$(_ResourceRid)' != '' And '$(RuntimeIdentifier)' != '' And Exists('../../resources/flashutils/$(_ResourceRid)')">
+    <EmbeddedResource Include="../../resources/flashutils/$(_ResourceRid)/**" Link="Resources/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_ResourceRid)' != '' And $(RuntimeIdentifier.StartsWith('linux')) And Exists('../../resources/udev/$(_ResourceRid)')">
+    <EmbeddedResource Include="../../resources/udev/$(_ResourceRid)/qmk_id" Link="Resources/qmk_id" />
+    <EmbeddedResource Include="../../resources/udev/$(_ResourceRid)/qmk_udev_release_*" Link="Resources/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_ResourceRid)' != '' And $(RuntimeIdentifier.StartsWith('linux')) And Exists('../../resources/udev/50-qmk.rules')">
+    <EmbeddedResource Include="../../resources/udev/50-qmk.rules" Link="Resources/50-qmk.rules" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_ResourceRid)' != '' And $(RuntimeIdentifier.StartsWith('win')) And Exists('../../resources/windows-drivers')">
+    <EmbeddedResource Include="../../resources/windows-drivers/**" Link="Resources/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_ResourceRid)' != '' And Exists('../../resources/hidapi/$(_ResourceRid)')">
+    <EmbeddedResource Include="../../resources/hidapi/$(_ResourceRid)/hidapi_release_*" Link="Resources/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- HidApi.Net bundles no native library: hidapi must sit next to the published
+       executable (same mechanism as libSkiaSharp). -->
+  <ItemGroup>
+    <!-- Native hidapi binaries only; the release manifest is embedded above. -->
+    <_NativeLibraries Include="$(MSBuildThisFileDirectory)../../resources/hidapi/$(_ResourceRid)/*"
+                      Exclude="$(MSBuildThisFileDirectory)../../resources/hidapi/$(_ResourceRid)/hidapi_release_*" />
+  </ItemGroup>
+
+  <Target Name="IncludeHidApiNativeLibraries" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(_NativeLibraries)" Condition="'$(RuntimeIdentifier)' != ''">
+        <RelativePath>%(_NativeLibraries.Filename)%(_NativeLibraries.Extension)</RelativePath>
+        <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>false</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="../QmkToolbox.Core/QmkToolbox.Core.csproj" />
+    <ProjectReference Include="../QmkToolbox.Usb.Discovery/QmkToolbox.Usb.Discovery.csproj" />
+    <ProjectReference Include="../QmkToolbox.Usb.Hid/QmkToolbox.Usb.Hid.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="GitInfo" />
+    <PackageReference Include="Optris.Icons.Avalonia.FontAwesome" />
+    <PackageReference Include="Optris.Icons.Avalonia" />
+    <PackageReference Include="Semi.Avalonia" />
+  </ItemGroup>
+</Project>

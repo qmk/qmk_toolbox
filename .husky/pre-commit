@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ "$HUSKY" = "0" ] || [ "$HUSKY" = "false" ]; then
+    exit 0
+fi
+
+dotnet husky run --name format-staged

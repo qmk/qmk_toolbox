@@ -1,11 +1,30 @@
-# Please see the documentation for all configuration options:
+# Configuration options:
 # https://help.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 
 version: 2
 updates:
-  - package-ecosystem: "github-actions" # See documentation for possible values
+  - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "daily"
-    reviewers:
-      - "qmk/collaborators"
+
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      # Avalonia and the theme/icon packages built against it move together.
+      avalonia:
+        patterns:
+          - "Avalonia"
+          - "Avalonia.*"
+          - "*.Avalonia"
+          - "*.Avalonia.*"
+      testing:
+        patterns:
+          - "xunit"
+          - "xunit.*"
+          - "Microsoft.NET.Test.Sdk"
+          - "Microsoft.Extensions.TimeProvider.Testing"
+          - "NSubstitute"
+          - "coverlet.*"
