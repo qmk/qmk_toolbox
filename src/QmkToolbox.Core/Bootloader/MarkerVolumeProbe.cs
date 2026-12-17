@@ -41,19 +41,15 @@ internal sealed class MarkerVolumeProbe(BootloaderServices services)
         {
             while (true)
             {
-                foreach (MassStorageBootloader family in MassStorageBootloader.Probeable)
+                // The caller can be the UI thread, and the scan blocks for as long as the OS takes
+                // to mount a slow volume.
+                BootloaderDevice? found = await Task.Run(() => FindMounted(device, isMountClaimed), cancellation.Token)
+                    .ConfigureAwait(false);
+                if (found != null)
                 {
-                    string? mount = services.UsbResolver.FindMarkerVolume(device, family.MarkerFile);
-                    if (mount == null || isMountClaimed(mount))
-                        continue;
-                    string? boardId = family.BoardIdReader?.Invoke(Path.Combine(mount, family.MarkerFile));
-                    services.Output(
-                        $"[ORCH+] {device.TraceVidPidRev} -> {family.Name} volume at \"{mount}\"" +
-                        (boardId == null ? "" : $" (Board-ID: {boardId})"), MessageType.Debug);
-                    // The scan above blocks on a slow volume, and a removal during it has
-                    // nothing registered to remove yet.
+                    // A removal during the scan has nothing registered to remove yet.
                     cancellation.Token.ThrowIfCancellationRequested();
-                    return BootloaderFactory.CreateMassStorageDevice(family.Type, device, services, boardId, mount);
+                    return found;
                 }
                 await Task.Delay(services.VolumeProbeDelayMs, cancellation.Token).ConfigureAwait(false);
             }
@@ -70,6 +66,22 @@ internal sealed class MarkerVolumeProbe(BootloaderServices services)
                 _probes.RemoveAll(p => p.Cancellation == cancellation);
             cancellation.Dispose();
         }
+    }
+
+    private BootloaderDevice? FindMounted(UsbDeviceInfo device, Func<string, bool> isMountClaimed)
+    {
+        foreach (MassStorageBootloader family in MassStorageBootloader.Probeable)
+        {
+            string? mount = services.UsbResolver.FindMarkerVolume(device, family.MarkerFile);
+            if (mount == null || isMountClaimed(mount))
+                continue;
+            string? boardId = family.BoardIdReader?.Invoke(Path.Combine(mount, family.MarkerFile));
+            services.Output(
+                $"[ORCH+] {device.TraceVidPidRev} -> {family.Name} volume at \"{mount}\"" +
+                (boardId == null ? "" : $" (Board-ID: {boardId})"), MessageType.Debug);
+            return BootloaderFactory.CreateMassStorageDevice(family.Type, device, services, boardId, mount);
+        }
+        return null;
     }
 
     // The detector delivers a removal with the same UsbDeviceInfo instance it announced at
