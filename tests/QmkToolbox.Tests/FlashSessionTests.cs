@@ -260,6 +260,46 @@ public sealed class FlashSessionTests : IDisposable
         Assert.False(_h.HasOutput("Attempting to flash"));
     }
 
+    // AtmelDfu() is 03EB:2FEF, an ATmega16U2.
+
+    [Fact]
+    public async Task Flash_AutoDetect_FlashesAsTheDetectedChipAsync()
+    {
+        _h.Session.LoadFrom(new AppSettings());
+        _h.Session.SetFirmwarePath(_h.FirmwareFile);
+        _h.Detector.RaiseConnected(AtmelDfu());
+
+        await _h.Session.FlashAsync();
+
+        Assert.True(_h.HasOutput("dfu-programmer atmega16u2 flash"));
+    }
+
+    [Fact]
+    public async Task Flash_ManualSelection_FlashesAsTheChosenChipAsync()
+    {
+        _h.Session.LoadFrom(new AppSettings { ManualMcuSelection = true, SelectedMcu = "at90usb1286" });
+        _h.Session.SetFirmwarePath(_h.FirmwareFile);
+        _h.Detector.RaiseConnected(AtmelDfu());
+
+        await _h.Session.FlashAsync();
+
+        Assert.True(_h.HasOutput("dfu-programmer at90usb1286 flash"));
+    }
+
+    [Fact]
+    public async Task Flash_ManualSelectionTurnedOff_ReturnsToAutoDetectAsync()
+    {
+        _h.Session.LoadFrom(new AppSettings { ManualMcuSelection = true, SelectedMcu = "at90usb1286" });
+        _h.Session.SetFirmwarePath(_h.FirmwareFile);
+        _h.Detector.RaiseConnected(AtmelDfu());
+
+        _h.Session.ManualMcuSelection = false;
+        await _h.Session.FlashAsync();
+
+        Assert.True(_h.HasOutput("dfu-programmer atmega16u2 flash"));
+        Assert.Equal("Auto-detect", _h.Session.SelectedMcuPair?.DisplayName);
+    }
+
     // ── firmware history ──────────────────────────────────────────────────────
 
     [Fact]
@@ -293,6 +333,7 @@ public sealed class FlashSessionTests : IDisposable
         {
             FirmwareFilePath = "/fw/current.hex",
             FirmwareFileHistory = ["/fw/current.hex", "/fw/old.hex"],
+            ManualMcuSelection = true,
             SelectedMcu = "at90usb1286",
             ShowAllDevices = true,
             AutoFlashEnabled = true,
@@ -303,18 +344,19 @@ public sealed class FlashSessionTests : IDisposable
         Assert.Equal("/fw/current.hex", _h.Session.FirmwarePath);
         Assert.Equal(new[] { "/fw/current.hex", "/fw/old.hex" }, _h.Session.FirmwareHistory);
         Assert.Equal("at90usb1286", _h.Session.SelectedMcu);
+        Assert.True(_h.Session.ManualMcuSelection);
         Assert.True(_h.Session.ShowAllDevices);
         Assert.True(_h.Session.AutoFlashEnabled);
         Assert.NotEmpty(_h.Session.McuList);
     }
 
     [Fact]
-    public void LoadFrom_NoSelectedMcu_DefaultsToFirstListEntry()
+    public void LoadFrom_SettingsFromAnEarlierVersion_LoadAsAutoDetect()
     {
-        _h.Session.LoadFrom(new AppSettings { SelectedMcu = "" });
+        _h.Session.LoadFrom(new AppSettings { SelectedMcu = "atmega32u4" });
 
-        Assert.NotEmpty(_h.Session.McuList);
-        Assert.Equal(_h.Session.McuList[0].Key, _h.Session.SelectedMcu);
+        Assert.False(_h.Session.ManualMcuSelection);
+        Assert.Equal("Auto-detect", _h.Session.SelectedMcuPair?.DisplayName);
     }
 
     [Fact]
@@ -323,6 +365,7 @@ public sealed class FlashSessionTests : IDisposable
         _h.Session.LoadFrom(new AppSettings());
         _h.Session.SetFirmwarePath("/fw/a.hex");
         _h.Session.SetFirmwarePath("/fw/b.hex");
+        _h.Session.ManualMcuSelection = true;
         _h.Session.SelectedMcu = "atmega32u2";
         _h.Session.AutoFlashEnabled = true;
 
@@ -332,6 +375,7 @@ public sealed class FlashSessionTests : IDisposable
         Assert.Equal("/fw/b.hex", saved.FirmwareFilePath);
         Assert.Equal(new[] { "/fw/b.hex", "/fw/a.hex" }, saved.FirmwareFileHistory);
         Assert.Equal("atmega32u2", saved.SelectedMcu);
+        Assert.True(saved.ManualMcuSelection);
         Assert.True(saved.AutoFlashEnabled);
         Assert.False(saved.ShowAllDevices);
     }

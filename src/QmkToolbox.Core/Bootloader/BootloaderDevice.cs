@@ -20,6 +20,12 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
     public BootloaderType Type { get; init; }
     public string Name { get; init; } = "";
 
+    /// <summary>
+    /// The AVR part this device identified itself as, in the form the flash tools take
+    /// (<c>atmega32u4</c>); null when it cannot tell.
+    /// </summary>
+    public string? DetectedMcu { get; protected set; }
+
     // The first port the resolver yields is the device's primary interface, the one a
     // bootloader is flashed through.
     protected Task<string?>? ComPortTask { get; } = resolvesComPort
@@ -36,11 +42,16 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
     /// <summary>Completes once the device can be displayed, e.g. when its serial port appears.</summary>
     public virtual Task WhenReadyAsync() => ComPortTask ?? Task.CompletedTask;
 
-    public abstract Task FlashAsync(string mcu, string file);
+    /// <param name="mcuOverride">The AVR part to flash as; null uses the detected chip.</param>
+    public abstract Task FlashAsync(string? mcuOverride, string file);
 
-    public virtual Task FlashEepromAsync(string mcu, string file) => Task.CompletedTask;
+    public virtual Task FlashEepromAsync(string? mcuOverride, string file) => Task.CompletedTask;
 
-    public virtual Task ResetAsync(string mcu) => Task.CompletedTask;
+    public virtual Task ResetAsync(string? mcuOverride) => Task.CompletedTask;
+
+    protected string RequireMcu(string? mcuOverride) =>
+        mcuOverride ?? DetectedMcu ?? throw new McuNotDetectedException(
+            $"{Name}: the chip could not be detected. Turn on Tools > Manual MCU Selection and choose it.");
 
     /// <summary>
     /// Cancelled when this device is removed while an operation is running against it. The
@@ -53,6 +64,10 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
         FlashService.RunToolAsync(toolName, args, Services.ToolProvider, Services.Output,
             Services.ProcessRunner, Services.TimeProvider, OperationToken);
 
+    protected Task<int> RunToolAsync(string toolName, string[] args, MessageSink output) =>
+        FlashService.RunToolAsync(toolName, args, Services.ToolProvider, output,
+            Services.ProcessRunner, Services.TimeProvider, OperationToken);
+
     protected void Output(string message, MessageType type) => Services.Output(message, type);
 
     protected static void ValidateFileExtension(string file, params string[] extensions)
@@ -61,14 +76,15 @@ public abstract class BootloaderDevice(UsbDeviceInfo device, BootloaderServices 
             throw new UnsupportedFileFormatException(extensions);
     }
 
-    // Serial ports (Caterina et al.) and mass-storage volumes appear some time after the USB
+    // Serial ports, mass-storage volumes and HID interfaces appear some time after the USB
     // arrival event.
-    private static async Task<string?> PollAsync(Func<string?> resolve, int delayMs)
+    protected static async Task<T?> PollAsync<T>(Func<T?> resolve, int delayMs)
+        where T : class
     {
         const int attempts = 10;
         for (int i = 0; i < attempts; i++)
         {
-            string? result = resolve();
+            T? result = resolve();
             if (result != null)
                 return result;
             if (i < attempts - 1)

@@ -11,11 +11,12 @@ internal sealed class LufaHidDevice : BootloaderDevice
         Type = type;
         Name = type == BootloaderType.QmkHid ? "QMK HID" : "LUFA HID";
         PreferredDriver = "HidUsb";
+        DetectedMcu = "atmega32u4";
     }
 
-    public override Task FlashAsync(string mcu, string file)
+    public override Task FlashAsync(string? mcuOverride, string file)
     {
         ValidateFileExtension(file, ".hex");
-        return RunToolAsync("hid_bootloader_cli", $"-mmcu={mcu}", file, "-v");
+        return RunToolAsync("hid_bootloader_cli", $"-mmcu={RequireMcu(mcuOverride)}", file, "-v");
     }
 }

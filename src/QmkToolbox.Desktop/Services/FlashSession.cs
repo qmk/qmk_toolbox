@@ -47,6 +47,8 @@ public partial class FlashSession : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ClearResourcesCommand))]
     private bool _canClearResources = true;
 
+    [ObservableProperty] private bool _manualMcuSelection;
+
     public ObservableCollection<string> FirmwareHistory { get; } = [];
     public ObservableCollection<McuItem> McuList { get; } = [];
 
@@ -85,10 +87,20 @@ public partial class FlashSession : ObservableObject
 
     partial void OnSelectedMcuChanged(string value) => OnPropertyChanged(nameof(SelectedMcuPair));
 
+    // A hidden dropdown must never hold an override.
+    partial void OnManualMcuSelectionChanged(bool value)
+    {
+        if (!value)
+            SelectedMcu = "";
+    }
+
+    private string? McuOverride => SelectedMcu.Length == 0 ? null : SelectedMcu;
+
     public void LoadFrom(AppSettings settings)
     {
         FirmwarePath = settings.FirmwareFilePath;
-        SelectedMcu = settings.SelectedMcu;
+        ManualMcuSelection = settings.ManualMcuSelection;
+        SelectedMcu = ManualMcuSelection ? settings.SelectedMcu : "";
         ShowAllDevices = settings.ShowAllDevices;
         AutoFlashEnabled = settings.AutoFlashEnabled;
 
@@ -102,6 +114,7 @@ public partial class FlashSession : ObservableObject
     {
         settings.FirmwareFilePath = FirmwarePath;
         settings.FirmwareFileHistory = [.. FirmwareHistory];
+        settings.ManualMcuSelection = ManualMcuSelection;
         settings.SelectedMcu = SelectedMcu;
         settings.ShowAllDevices = ShowAllDevices;
         settings.AutoFlashEnabled = AutoFlashEnabled;
@@ -117,14 +130,13 @@ public partial class FlashSession : ObservableObject
                 return;
             using var reader = new StreamReader(stream);
             string content = reader.ReadToEnd();
+            McuList.Add(new McuItem("", "Auto-detect"));
             foreach (string line in content.Split('\n'))
             {
                 string[] parts = line.Trim().Split(':', 2);
                 if (parts.Length == 2)
                     McuList.Add(new McuItem(parts[0], parts[1]));
             }
-            if (string.IsNullOrEmpty(SelectedMcu) && McuList.Count > 0)
-                SelectedMcu = McuList[0].Key;
         }
         catch (Exception ex)
         {
@@ -176,7 +188,7 @@ public partial class FlashSession : ObservableObject
     {
         try
         {
-            if (!await _orchestrator.FlashAllAsync(SelectedMcu, FirmwarePath))
+            if (!await _orchestrator.FlashAllAsync(McuOverride, FirmwarePath))
                 Output("Auto-flash: an operation is already in progress, skipping", MessageType.Info);
         }
         catch (Exception ex)
@@ -227,11 +239,11 @@ public partial class FlashSession : ObservableObject
     public async Task FlashAsync()
     {
         if (ValidateFirmware(""))
-            await _orchestrator.FlashAllAsync(SelectedMcu, FirmwarePath);
+            await _orchestrator.FlashAllAsync(McuOverride, FirmwarePath);
     }
 
     [RelayCommand(CanExecute = nameof(CanReset))]
-    public Task ResetAsync() => _orchestrator.ResetAllAsync(SelectedMcu);
+    public Task ResetAsync() => _orchestrator.ResetAllAsync(McuOverride);
 
     [RelayCommand(CanExecute = nameof(CanClearEeprom))]
     public Task ClearEepromAsync() =>
@@ -248,7 +260,7 @@ public partial class FlashSession : ObservableObject
             "Attempting to set handedness, please don't remove device", "EEPROM write complete");
 
     private Task<bool> FlashEepromAsync(string eepFile, string startMessage, string completeMessage) =>
-        _orchestrator.FlashEepromAsync(SelectedMcu, _toolProvider.GetDataFilePath(eepFile), startMessage, completeMessage);
+        _orchestrator.FlashEepromAsync(McuOverride, _toolProvider.GetDataFilePath(eepFile), startMessage, completeMessage);
 
     // ClearAndReExtract blocks; Task.Run keeps it off the UI thread. The orchestrator's gate
     // serialises it with flashing, so it can't delete tool binaries mid-flash and is refused

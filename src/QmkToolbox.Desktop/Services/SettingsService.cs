@@ -19,7 +19,10 @@ public class AppSettings
     public bool AutoFlashEnabled { get; set; }
     public string FirmwareFilePath { get; set; } = "";
     public List<string> FirmwareFileHistory { get; set; } = [];
-    public string SelectedMcu { get; set; } = "atmega32u4";
+    public bool ManualMcuSelection { get; set; }
+
+    /// <summary>The part chosen under manual MCU selection; empty means auto-detect.</summary>
+    public string SelectedMcu { get; set; } = "";
     public string ThemeVariant { get; set; } = "Default";
 
     /// <summary>Each window's last position and size, keyed by window type name.</summary>

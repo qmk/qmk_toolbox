@@ -3,6 +3,7 @@ using QmkToolbox.Core.Bootloader;
 using QmkToolbox.Core.Models;
 using QmkToolbox.Core.Services;
 using QmkToolbox.Usb.Discovery;
+using QmkToolbox.Usb.Hid;
 using Xunit;
 
 namespace QmkToolbox.Tests;
@@ -10,12 +11,15 @@ namespace QmkToolbox.Tests;
 public class FlashOrchestratorTests
 {
     private static FlashOrchestrator NewOrchestrator(
-        IUsbDeviceResolver? resolver = null, MessageSink? output = null, IProcessRunner? runner = null) => new(
+        IUsbDeviceResolver? resolver = null, MessageSink? output = null, IProcessRunner? runner = null,
+        Func<UsbDeviceInfo, IEnumerable<HidInterfaceInfo>>? hid = null) => new(
         new BootloaderServices(
             Substitute.For<IFlashToolProvider>(), resolver ?? new FakeUsbResolver(), output ?? ((_, _) => { }))
         {
             VolumeProbeDelayMs = 1,
+            PollDelayMs = 1,
             ProcessRunner = runner ?? new CapturingProcessRunner(),
+            HidInterfaces = hid ?? (_ => []),
         });
 
     /// <summary>Hands back a fresh stuck process per launch, as a tool waiting on a dead port would.</summary>
@@ -269,5 +273,87 @@ public class FlashOrchestratorTests
             () => orch.RunExclusiveAsync(() => throw new InvalidOperationException()));
 
         Assert.False(orch.IsBusy);
+    }
+
+    [Fact]
+    public async Task FlashEeprom_UnsupportedFile_ReportsItAndSkipsTheCompletionLineAsync()
+    {
+        var log = new List<(string Text, MessageType Type)>();
+        FlashOrchestrator orch = NewOrchestrator(output: (text, type) => { lock (log) log.Add((text, type)); });
+        Assert.True(await orch.OnDeviceConnectedAsync(new UsbDeviceInfo(0x03EB, 0x2FF4, 0, "", "", "path4"), false));
+
+        Assert.True(await orch.FlashEepromAsync(null, "reset.uf2", "Writing EEPROM", "EEPROM write complete"));
+
+        lock (log)
+        {
+            Assert.Contains(log, m => m.Type == MessageType.Error && m.Text.Contains(".eep/.hex", StringComparison.Ordinal));
+            Assert.DoesNotContain(log, m => m.Text == "EEPROM write complete");
+        }
+    }
+
+    [Fact]
+    public async Task FlashAll_HalfKayHidEnumerationFails_ReportsItAndStillFlashesTheOtherDeviceAsync()
+    {
+        var log = new List<(string Text, MessageType Type)>();
+        var runner = new CapturingProcessRunner();
+        IFlashToolProvider tools = Substitute.For<IFlashToolProvider>();
+        tools.GetToolPath(Arg.Any<string>()).Returns(ci => ci.Arg<string>());
+        var orch = new FlashOrchestrator(new BootloaderServices(
+            tools, new FakeUsbResolver(), (text, type) => { lock (log) log.Add((text, type)); })
+        {
+            PollDelayMs = 1,
+            ProcessRunner = runner,
+            HidInterfaces = _ => throw new InvalidOperationException("hidapi failed to load"),
+        });
+        Assert.True(await orch.OnDeviceConnectedAsync(new UsbDeviceInfo(0x16C0, 0x0478, 0, "", "", "path3"), false));
+        Assert.True(await orch.OnDeviceConnectedAsync(LufaHid(), false));
+
+        await orch.FlashAllAsync(null, "firmware.hex");
+
+        lock (log)
+        {
+            Assert.Contains(log, m => m.Type == MessageType.Error
+                && m.Text.StartsWith("HalfKay: the chip could not be detected.", StringComparison.Ordinal));
+        }
+        Assert.Contains("hid_bootloader_cli -mmcu=atmega32u4 firmware.hex -v", runner.Commands);
+    }
+
+    private static async Task<string> ConnectedLineAsync(
+        UsbDeviceInfo device, Func<UsbDeviceInfo, IEnumerable<HidInterfaceInfo>>? hid = null)
+    {
+        var connected = new TaskCompletionSource<string>();
+        FlashOrchestrator orch = NewOrchestrator(hid: hid, output: (msg, type) =>
+        {
+            if (type == MessageType.Bootloader && msg.Contains("device connected"))
+                connected.TrySetResult(msg);
+        });
+        Assert.True(await orch.OnDeviceConnectedAsync(device, false));
+        return await connected.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public async Task ConnectedLine_NamesTheDetectedChipAsync()
+    {
+        string line = await ConnectedLineAsync(new UsbDeviceInfo(0x03EB, 0x2FF4, 0, "", "", "path4"));
+
+        Assert.StartsWith("Atmel DFU device connected (atmega32u4)", line);
+    }
+
+    [Fact]
+    public async Task ConnectedLine_IspProgrammer_NamesNoChipAsync()
+    {
+        string line = await ConnectedLineAsync(new UsbDeviceInfo(0x16C0, 0x05DC, 0, "", "", "path5"));
+
+        Assert.DoesNotContain("atmega", line);
+    }
+
+    [Fact]
+    public async Task ConnectedLine_HalfKay_WaitsForTheHidUsageAndNamesTheChipAsync()
+    {
+        string line = await ConnectedLineAsync(
+            new UsbDeviceInfo(0x16C0, 0x0478, 0, "", "", "path6"),
+            _ => [new HidInterfaceInfo(0x16C0, 0x0478, 0, "", "", 0xFF9C, 0x1B, "hid0")]);
+
+        Assert.StartsWith("HalfKay device connected (atmega32u4)", line);
     }
 }

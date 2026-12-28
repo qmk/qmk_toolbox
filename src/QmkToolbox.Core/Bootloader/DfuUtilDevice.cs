@@ -19,7 +19,7 @@ internal sealed class DfuUtilDevice : BootloaderDevice
 
     private string DeviceId => $"{VendorId:X4}:{ProductId:X4}";
 
-    public override Task FlashAsync(string mcu, string file)
+    public override Task FlashAsync(string? mcuOverride, string file)
     {
         ValidateFileExtension(file, ".bin");
 
@@ -29,7 +29,7 @@ internal sealed class DfuUtilDevice : BootloaderDevice
 
     // The orchestrator calls this only when IsResettable; a null suffix would degrade to a
     // plain dfu-util invocation.
-    public override Task ResetAsync(string mcu)
+    public override Task ResetAsync(string? mcuOverride)
     {
         string[] args = ["-a", _family.AltSetting.ToString(CultureInfo.InvariantCulture), "-d", DeviceId, .. _family.ResetSuffix ?? []];
         return RunToolAsync("dfu-util", args);
